@@ -57,11 +57,12 @@ export function daysUntilExam(examDate) {
   return diff >= 0 ? diff : 0
 }
 
-// Статистика по теме: { pct, correct, total }
 export function topicStats(topicId) {
   const s = loadProgress()
   const ids = TASKS.filter((t) => t.topicId === topicId).map((t) => t.id)
-  const relevant = s.attempts.filter((a) => ids.includes(a.taskId))
+  const relevant = s.attempts.filter(
+    (a) => ids.includes(a.taskId) || String(a.taskId).startsWith(topicId + '-')
+  )
   const total = relevant.length
   const correct = relevant.filter((a) => a.correct).length
   const pct = total ? Math.round((correct / total) * 100) : 0
@@ -80,7 +81,6 @@ export function overallStats() {
   return { pct, correct, total }
 }
 
-// Совместимость (только процент)
 export function topicMastery(topicId) {
   return topicStats(topicId).pct
 }
