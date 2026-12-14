@@ -57,30 +57,47 @@ export function daysUntilExam(examDate) {
   return diff >= 0 ? diff : 0
 }
 
-export function topicMastery(topicId) {
+// Статистика по теме: { pct, correct, total }
+export function topicStats(topicId) {
   const s = loadProgress()
   const ids = TASKS.filter((t) => t.topicId === topicId).map((t) => t.id)
   const relevant = s.attempts.filter((a) => ids.includes(a.taskId))
-  if (!relevant.length) return 0
+  const total = relevant.length
   const correct = relevant.filter((a) => a.correct).length
-  return Math.round((correct / relevant.length) * 100)
+  const pct = total ? Math.round((correct / total) * 100) : 0
+  return { pct, correct, total }
+}
+
+export function overallStats() {
+  let correct = 0
+  let total = 0
+  for (const t of TOPICS) {
+    const st = topicStats(t.id)
+    correct += st.correct
+    total += st.total
+  }
+  const pct = total ? Math.round((correct / total) * 100) : 0
+  return { pct, correct, total }
+}
+
+// Совместимость (только процент)
+export function topicMastery(topicId) {
+  return topicStats(topicId).pct
 }
 
 export function overallMastery() {
-  const total = TOPICS.reduce((sum, t) => sum + topicMastery(t.id), 0)
-  return Math.round(total / TOPICS.length)
+  return overallStats().pct
 }
 
 export function weakTopic() {
   const withData = TOPICS
-    .map((t) => ({ topic: t, pct: topicMastery(t.id) }))
+    .map((t) => ({ topic: t, pct: topicStats(t.id).pct }))
     .filter((x) => x.pct < 100)
   if (!withData.length) return null
   withData.sort((a, b) => a.pct - b.pct)
   return withData[0].topic
 }
 
-// --- экзамены ---
 export function saveExamResult(result) {
   try {
     const raw = localStorage.getItem(EXAM_KEY)
