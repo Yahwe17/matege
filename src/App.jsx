@@ -8,14 +8,17 @@ import {
   weakTopic,
   daysUntilExam,
   setExamDate,
+  loadExamResults,
 } from './storage.js'
 import Trainer from './Trainer.jsx'
 import Diagnostic from './Diagnostic.jsx'
+import Exam from './Exam.jsx'
 
 export default function App() {
   const [activeTopic, setActiveTopic] = useState(null)
   const [now, setNow] = useState(new Date())
   const [showDiag, setShowDiag] = useState(false)
+  const [showExam, setShowExam] = useState(false)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -27,8 +30,9 @@ export default function App() {
   const weak = weakTopic()
   const days = daysUntilExam(state.examDate)
   const hasAttempts = state.attempts.length > 0
+  const examResults = loadExamResults()
+  const lastExam = examResults[0]
 
-  // уникальные решённые задания (были ли попытки по заданию)
   const solvedIds = new Set(state.attempts.map((a) => a.taskId))
   const solvedCount = solvedIds.size
   const totalTasks = TASKS.length
@@ -42,6 +46,17 @@ export default function App() {
       <Diagnostic
         onFinish={() => {
           setShowDiag(false)
+          window.location.reload()
+        }}
+      />
+    )
+  }
+
+  if (showExam) {
+    return (
+      <Exam
+        onBack={() => {
+          setShowExam(false)
           window.location.reload()
         }}
       />
@@ -105,6 +120,30 @@ export default function App() {
               {days === null ? '—' : `${days} дн.`}
             </p>
           </div>
+        </div>
+
+        {/* Пробный экзамен */}
+        <div className="mb-6 rounded-2xl bg-white/5 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm text-white/50 mb-1">Пробный экзамен</p>
+            <p className="text-white/70 text-sm">
+              19 заданий · 3 ч 55 мин
+              {lastExam && (
+                <>
+                  {' · '}последний результат:{' '}
+                  <span className="text-white font-semibold">
+                    {lastExam.correct} / {lastExam.total}
+                  </span>
+                </>
+              )}
+            </p>
+          </div>
+          <button
+            onClick={() => setShowExam(true)}
+            className="bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2 rounded-lg text-sm font-medium"
+          >
+            Начать экзамен →
+          </button>
         </div>
 
         {/* Готовность + слабая тема */}
