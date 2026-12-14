@@ -5,7 +5,7 @@ import { recordAttempt } from './storage.js'
 import { generateTask, GENERATORS } from './generators.js'
 import Theory from './Theory.jsx'
 
-export default function Trainer({ topicId, onBack }) {
+function TrainerBody({ topicId, onBack, onSelectTopic }) {
   const isGenerated = Boolean(GENERATORS[topicId])
   const topic = TOPICS.find((t) => t.id === topicId)
 
@@ -102,9 +102,10 @@ export default function Trainer({ topicId, onBack }) {
     }
   }
 
-  // панель номеров
   const total = tasks.length
-  const nums = total <= 30 ? Array.from({ length: total }, (_, i) => i) : Array.from({ length: 30 }, (_, i) => i + (index > 15 ? index - 15 : 0)).filter((i) => i < total)
+  const nums = total <= 30
+    ? Array.from({ length: total }, (_, i) => i)
+    : Array.from({ length: 30 }, (_, i) => i + (index > 15 ? index - 15 : 0)).filter((i) => i < total)
 
   return (
     <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
@@ -121,6 +122,27 @@ export default function Trainer({ topicId, onBack }) {
           </button>
         </div>
 
+        {/* переключатель тем 1–12 */}
+        <div className="mb-4">
+          <p className="text-xs text-white/40 mb-2">Задание ЕГЭ</p>
+          <div className="flex flex-wrap gap-1">
+            {TOPICS.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => onSelectTopic(t.id)}
+                title={t.name}
+                className={`min-w-[34px] h-8 px-2 rounded-lg text-xs font-medium transition ${
+                  t.id === topicId
+                    ? 'bg-[#6C5CE7] text-white'
+                    : 'bg-white/5 text-white/60 hover:bg-white/10'
+                }`}
+              >
+                {t.examNumber}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-3">
           <p className="text-sm text-white/50">
             Задание {task.examNumber || topic?.examNumber} · {topic?.name}
@@ -134,7 +156,7 @@ export default function Trainer({ topicId, onBack }) {
           </button>
         </div>
 
-        {/* панель номеров */}
+        {/* панель номеров заданий внутри темы */}
         <div className="flex flex-wrap gap-1 mb-3">
           {nums.map((i) => (
             <button
@@ -227,7 +249,6 @@ export default function Trainer({ topicId, onBack }) {
           </div>
         )}
 
-        {/* навигация Назад / Вперёд */}
         <div className="flex gap-3 mt-4">
           <button
             onClick={prev}
@@ -246,5 +267,17 @@ export default function Trainer({ topicId, onBack }) {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function Trainer({ topicId: initialTopicId, onBack }) {
+  const [topicId, setTopicId] = useState(initialTopicId)
+  return (
+    <TrainerBody
+      key={topicId}
+      topicId={topicId}
+      onBack={onBack}
+      onSelectTopic={setTopicId}
+    />
   )
 }
