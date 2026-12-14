@@ -15,6 +15,8 @@ import Diagnostic from './Diagnostic.jsx'
 import Exam from './Exam.jsx'
 import Mistakes from './Mistakes.jsx'
 
+const SKIP_KEY = 'matege_diag_skipped'
+
 function wrColor(pct) {
   if (pct >= 80) return 'text-[#51CF66]'
   if (pct >= 60) return 'text-[#FCC419]'
@@ -56,7 +58,8 @@ export default function App() {
   ).length
 
   useEffect(() => {
-    if (!hasAttempts) setShowDiag(true)
+    const skipped = typeof window !== 'undefined' && localStorage.getItem(SKIP_KEY)
+    if (!hasAttempts && !skipped) setShowDiag(true)
   }, [hasAttempts])
 
   if (showDiag) {
