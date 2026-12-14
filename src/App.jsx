@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { TOPICS } from './topics.js'
+import { TASKS } from './tasks.js'
 import {
   loadProgress,
   topicMastery,
@@ -27,7 +28,11 @@ export default function App() {
   const days = daysUntilExam(state.examDate)
   const hasAttempts = state.attempts.length > 0
 
-  // при первом заходе (нет попыток) — сразу диагностика
+  // уникальные решённые задания (были ли попытки по заданию)
+  const solvedIds = new Set(state.attempts.map((a) => a.taskId))
+  const solvedCount = solvedIds.size
+  const totalTasks = TASKS.length
+
   useEffect(() => {
     if (!hasAttempts) setShowDiag(true)
   }, [hasAttempts])
@@ -103,10 +108,13 @@ export default function App() {
         </div>
 
         {/* Готовность + слабая тема */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div className="rounded-2xl bg-white/5 p-5">
             <p className="text-sm text-white/50 mb-1">Готовность</p>
             <p className="text-4xl font-bold">{overall}%</p>
+            <p className="text-xs text-white/40 mt-2">
+              решено заданий: {solvedCount} из {totalTasks}
+            </p>
           </div>
 
           <div className="rounded-2xl bg-[#6C5CE7]/15 border border-[#6C5CE7]/40 p-5">
