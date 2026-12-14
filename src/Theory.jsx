@@ -33,9 +33,10 @@ export default function Theory({ topicId, onBack }) {
             <div key={i} className="rounded-2xl bg-white/5 p-4 sm:p-5">
               <p className="text-sm text-white/40 mb-2">Шаг {i + 1}</p>
               <h2 className="text-lg font-semibold mb-2">{step.heading}</h2>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed whitespace-pre-line">
-                {step.body}
-              </p>
+              <div
+                className="text-sm sm:text-base text-white/80 leading-relaxed whitespace-pre-line"
+                dangerouslySetInnerHTML={{ __html: step.body }}
+              />
             </div>
           ))}
         </div>
