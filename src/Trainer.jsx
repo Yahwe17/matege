@@ -10,15 +10,16 @@ export default function Trainer({ topicId, onBack }) {
   const topic = TOPICS.find((t) => t.id === topicId)
 
   const staticTasks = TASKS.filter((t) => t.topicId === topicId)
-  const [tasks, setTasks] = useState(staticTasks)
-  const [genTask, setGenTask] = useState(() => (isGenerated ? generateTask(topicId) : null))
+
+  const [genTasks, setGenTasks] = useState(() => (isGenerated ? [generateTask(topicId)] : []))
+  const [staticList, setStaticList] = useState(staticTasks)
+
+  const tasks = isGenerated ? genTasks : staticList
   const [index, setIndex] = useState(0)
-  const [value, setValue] = useState('')
-  const [checked, setChecked] = useState(false)
-  const [isCorrect, setIsCorrect] = useState(false)
+  const [states, setStates] = useState({})
   const [showTheory, setShowTheory] = useState(false)
 
-  const task = isGenerated ? genTask : tasks[index]
+  const task = tasks[index]
 
   if (showTheory) {
     return <Theory topicId={topicId} onBack={() => setShowTheory(false)} />
@@ -37,52 +38,78 @@ export default function Trainer({ topicId, onBack }) {
     )
   }
 
+  const taskKey = isGenerated ? `gen-${index}` : task.id
+  const cur = states[taskKey] || { value: '', checked: false, isCorrect: false }
+
   function normalize(s) {
     return s.trim().replace(',', '.').replace(/\s+/g, '')
   }
 
+  function setField(patch) {
+    setStates((prev) => ({ ...prev, [taskKey]: { ...cur, ...patch } }))
+  }
+
   function check() {
-    const ok = normalize(value) === normalize(task.answer)
-    setIsCorrect(ok)
-    setChecked(true)
+    const ok = normalize(cur.value) === normalize(task.answer)
+    setField({ checked: true, isCorrect: ok })
     recordAttempt(task.id || `${topicId}-gen`, ok)
   }
 
-  function next() {
-    if (isGenerated) {
-      setGenTask(generateTask(topicId))
-    } else {
-      setIndex((i) => (i + 1) % tasks.length)
+  function addGenerated() {
+    const nt = generateTask(topicId)
+    setGenTasks((arr) => [...arr, nt])
+    setIndex(tasks.length)
+  }
+
+  function go(newIndex) {
+    if (newIndex < 0) newIndex = 0
+    if (newIndex >= tasks.length) {
+      if (isGenerated) {
+        addGenerated()
+      } else {
+        newIndex = tasks.length - 1
+      }
     }
-    setValue('')
-    setChecked(false)
-    setIsCorrect(false)
+    if (newIndex >= 0 && newIndex < tasks.length) {
+      setIndex(newIndex)
+    }
+  }
+
+  function next() {
+    if (index + 1 < tasks.length) {
+      setIndex(index + 1)
+    } else if (isGenerated) {
+      addGenerated()
+    }
+  }
+
+  function prev() {
+    if (index > 0) setIndex(index - 1)
   }
 
   function shuffle() {
     if (isGenerated) {
-      setGenTask(generateTask(topicId))
-      setValue('')
-      setChecked(false)
-      setIsCorrect(false)
-      return
+      addGenerated()
+    } else {
+      const copy = [...staticList]
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[copy[i], copy[j]] = [copy[j], copy[i]]
+      }
+      setStaticList(copy)
+      setIndex(0)
+      setStates({})
     }
-    const copy = [...tasks]
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[copy[i], copy[j]] = [copy[j], copy[i]]
-    }
-    setTasks(copy)
-    setIndex(0)
-    setValue('')
-    setChecked(false)
-    setIsCorrect(false)
   }
+
+  // панель номеров
+  const total = tasks.length
+  const nums = total <= 30 ? Array.from({ length: total }, (_, i) => i) : Array.from({ length: 30 }, (_, i) => i + (index > 15 ? index - 15 : 0)).filter((i) => i < total)
 
   return (
     <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
       <div className="max-w-2xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center mb-4">
           <button onClick={onBack} className="text-white/60 hover:text-white text-sm py-2">
             ← Назад к дашборду
           </button>
@@ -107,6 +134,36 @@ export default function Trainer({ topicId, onBack }) {
           </button>
         </div>
 
+        {/* панель номеров */}
+        <div className="flex flex-wrap gap-1 mb-3">
+          {nums.map((i) => (
+            <button
+              key={i}
+              onClick={() => go(i)}
+              className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-medium transition ${
+                i === index
+                  ? 'bg-[#6C5CE7] text-white'
+                  : states[isGenerated ? `gen-${i}` : tasks[i].id]?.checked
+                  ? states[isGenerated ? `gen-${i}` : tasks[i].id].isCorrect
+                    ? 'bg-[#51CF66]/25 text-[#51CF66]'
+                    : 'bg-[#FF6B6B]/25 text-[#FF6B6B]'
+                  : 'bg-white/5 text-white/60 hover:bg-white/10'
+              }`}
+            >
+              {i + 1}
+            </button>
+          ))}
+          {isGenerated && (
+            <button
+              onClick={addGenerated}
+              className="min-w-[32px] h-8 px-2 rounded-lg text-xs font-medium bg-white/5 text-white/60 hover:bg-white/10"
+              title="Новое задание"
+            >
+              +
+            </button>
+          )}
+        </div>
+
         <div className="rounded-2xl bg-white/5 p-4 sm:p-6 mb-4">
           <p
             className="text-base sm:text-lg leading-relaxed"
@@ -114,7 +171,7 @@ export default function Trainer({ topicId, onBack }) {
           />
           {task.image && (
             <div
-              className="mt-4 flex justify-center rounded-xl overflow-hidden"
+              className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
               style={{ backgroundColor: '#141821' }}
               dangerouslySetInnerHTML={{ __html: task.image }}
             />
@@ -125,18 +182,18 @@ export default function Trainer({ topicId, onBack }) {
           <input
             type="text"
             inputMode="decimal"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            disabled={checked}
+            value={cur.value}
+            onChange={(e) => setField({ value: e.target.value })}
+            disabled={cur.checked}
             placeholder="Введите ответ"
             className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-base text-white outline-none focus:border-[#6C5CE7] disabled:opacity-60"
           />
         </div>
 
-        {!checked ? (
+        {!cur.checked ? (
           <button
             onClick={check}
-            disabled={!value.trim()}
+            disabled={!cur.value.trim()}
             className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] disabled:opacity-40 disabled:cursor-not-allowed transition px-6 py-3.5 rounded-xl font-medium text-base"
           >
             Проверить
@@ -145,15 +202,15 @@ export default function Trainer({ topicId, onBack }) {
           <div className="space-y-3">
             <div
               className={`rounded-xl p-4 ${
-                isCorrect
+                cur.isCorrect
                   ? 'bg-[#51CF66]/15 border border-[#51CF66]/40'
                   : 'bg-[#FF6B6B]/15 border border-[#FF6B6B]/40'
               }`}
             >
               <p className="font-semibold mb-1">
-                {isCorrect ? 'Верно!' : 'Неверно'}
+                {cur.isCorrect ? 'Верно!' : 'Неверно'}
               </p>
-              {!isCorrect && (
+              {!cur.isCorrect && (
                 <p className="text-white/70 text-sm">
                   Правильный ответ: {task.answer}
                 </p>
@@ -167,15 +224,26 @@ export default function Trainer({ topicId, onBack }) {
                 dangerouslySetInnerHTML={{ __html: task.solution }}
               />
             </div>
-
-            <button
-              onClick={next}
-              className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3.5 rounded-xl font-medium text-base"
-            >
-              {isGenerated ? 'Новое задание →' : 'Следующее задание →'}
-            </button>
           </div>
         )}
+
+        {/* навигация Назад / Вперёд */}
+        <div className="flex gap-3 mt-4">
+          <button
+            onClick={prev}
+            disabled={index === 0}
+            className="flex-1 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-sm font-medium"
+          >
+            ← Назад
+          </button>
+          <button
+            onClick={next}
+            disabled={!isGenerated && index === tasks.length - 1}
+            className="flex-1 px-4 py-3 rounded-xl bg-[#6C5CE7] hover:bg-[#7D6FF0] disabled:opacity-30 disabled:cursor-not-allowed transition text-sm font-medium"
+          >
+            {isGenerated && index === tasks.length - 1 ? 'Новое задание →' : 'Вперёд →'}
+          </button>
+        </div>
       </div>
     </div>
   )
