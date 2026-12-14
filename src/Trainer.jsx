@@ -82,7 +82,13 @@ export default function Trainer({ topicId, onBack }) {
           <p className="text-lg leading-relaxed">{task.text}</p>
           {task.image && (
             <div
-              className="mt-4 flex justify-center"
+              className="mt-4 flex justify-center rounded-xl p-3"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)',
+                backgroundSize: '16px 16px',
+                backgroundColor: '#141821',
+              }}
               dangerouslySetInnerHTML={{ __html: task.image }}
             />
           )}
