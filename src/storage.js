@@ -2,6 +2,7 @@ import { TASKS } from './tasks.js'
 import { TOPICS } from './topics.js'
 
 const KEY = 'matege_progress_v1'
+const EXAM_KEY = 'matege_exams_v1'
 
 const defaultState = {
   attempts: [],
@@ -58,10 +59,10 @@ export function daysUntilExam(examDate) {
 
 export function topicMastery(topicId) {
   const s = loadProgress()
-  const ids = TASKS.filter(t => t.topicId === topicId).map(t => t.id)
-  const relevant = s.attempts.filter(a => ids.includes(a.taskId))
+  const ids = TASKS.filter((t) => t.topicId === topicId).map((t) => t.id)
+  const relevant = s.attempts.filter((a) => ids.includes(a.taskId))
   if (!relevant.length) return 0
-  const correct = relevant.filter(a => a.correct).length
+  const correct = relevant.filter((a) => a.correct).length
   return Math.round((correct / relevant.length) * 100)
 }
 
@@ -72,9 +73,30 @@ export function overallMastery() {
 
 export function weakTopic() {
   const withData = TOPICS
-    .map(t => ({ topic: t, pct: topicMastery(t.id) }))
-    .filter(x => x.pct < 100)
+    .map((t) => ({ topic: t, pct: topicMastery(t.id) }))
+    .filter((x) => x.pct < 100)
   if (!withData.length) return null
   withData.sort((a, b) => a.pct - b.pct)
   return withData[0].topic
+}
+
+// --- экзамены ---
+export function saveExamResult(result) {
+  try {
+    const raw = localStorage.getItem(EXAM_KEY)
+    const list = raw ? JSON.parse(raw) : []
+    list.unshift(result)
+    localStorage.setItem(EXAM_KEY, JSON.stringify(list.slice(0, 10)))
+  } catch {
+    // ignore
+  }
+}
+
+export function loadExamResults() {
+  try {
+    const raw = localStorage.getItem(EXAM_KEY)
+    return raw ? JSON.parse(raw) : []
+  } catch {
+    return []
+  }
 }
