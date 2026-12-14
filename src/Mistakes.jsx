@@ -77,7 +77,7 @@ export default function Mistakes({ onBack }) {
           />
           {task.image && (
             <div
-              className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
+              className="mt-4 flex justify-center rounded-xl overflow-hidden"
               style={{ backgroundColor: '#141821' }}
               dangerouslySetInnerHTML={{ __html: task.image }}
             />
