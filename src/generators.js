@@ -460,35 +460,38 @@ export const GENERATORS = {
     }
   },
 
-  n12: () => {
+   n12: () => {
     const a = pick([1, -1, 2, -2])
     const x0 = randInt(-4, 4)
     const b = -2 * a * x0
     const c = randInt(-6, 6)
     const isMin = a > 0
 
-    let minY = Infinity, maxY = -Infinity
-    for (let i = -6; i <= 6; i += 0.5) {
-      const yy = a * i * i + b * i + c
-      if (yy < minY) minY = yy
-      if (yy > maxY) maxY = yy
-    }
-
-    const rangeY = Math.max(1, maxY - minY)
-    let S = Math.max(1, Math.floor(160 / rangeY))
-    S = Math.max(4, Math.floor(S / GRID) * GRID)
-    if (S === 0) S = 4
-
-    const cx = 150 - x0 * S
+    // центр кадра: вершина параболы
+    const cx = 150
     const cy = 90
 
-    const px = (x) => cx + x * S
-    const py = (y) => cy - y * S
+    // подбираем масштаб так, чтобы вершина и хотя бы ±3 единицы по x
+    // помещались в кадр по вертикали
+    let S = 16
+    for (let tryS = 16; tryS >= 4; tryS -= 4) {
+      const half = 150 / tryS
+      const yFar = a * half * half + b * half + c
+      if (Math.abs(yFar - (a * x0 * x0 + b * x0 + c)) * tryS <= 70) {
+        S = tryS
+        break
+      }
+      S = 4
+    }
+
+    const px = (x) => cx + (x - x0) * S
+    const py = (y) => cy - (y - (a * x0 * x0 + b * x0 + c)) * S
 
     const pts = []
-    for (let i = -6; i <= 6; i += 0.25) {
-      const yy = a * i * i + b * i + c
-      pts.push(`${px(i)},${py(yy)}`)
+    for (let i = -8; i <= 8; i += 0.25) {
+      const xx = x0 + i
+      const yy = a * xx * xx + b * xx + c
+      pts.push(`${px(xx)},${py(yy)}`)
     }
 
     const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
@@ -497,7 +500,7 @@ export const GENERATORS = {
       <line x1="${cx}" y1="0" x2="${cx}" y2="180" stroke="#555" stroke-width="1"/>
       <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
       <circle cx="${px(x0)}" cy="${py(a * x0 * x0 + b * x0 + c)}" r="4" fill="#FF6B6B"/>
-      <text x="${px(x0) + 8}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
+      <text x="${cx + 8}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
     </svg>`
     return {
       text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${a}x<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}x ${c >= 0 ? '+ ' + c : '− ' + (-c)}.`,
