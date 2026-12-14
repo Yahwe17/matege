@@ -2,20 +2,23 @@ import { useState } from 'react'
 import { TASKS } from './tasks.js'
 import { TOPICS } from './topics.js'
 import { recordAttempt } from './storage.js'
+import { generateTask, GENERATORS } from './generators.js'
 import Theory from './Theory.jsx'
 
 export default function Trainer({ topicId, onBack }) {
-  const baseTasks = TASKS.filter((t) => t.topicId === topicId)
+  const isGenerated = Boolean(GENERATORS[topicId])
   const topic = TOPICS.find((t) => t.id === topicId)
 
-  const [tasks, setTasks] = useState(baseTasks)
+  const staticTasks = TASKS.filter((t) => t.topicId === topicId)
+  const [tasks, setTasks] = useState(staticTasks)
+  const [genTask, setGenTask] = useState(() => (isGenerated ? generateTask(topicId) : null))
   const [index, setIndex] = useState(0)
   const [value, setValue] = useState('')
   const [checked, setChecked] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [showTheory, setShowTheory] = useState(false)
 
-  const task = tasks[index]
+  const task = isGenerated ? genTask : tasks[index]
 
   if (showTheory) {
     return <Theory topicId={topicId} onBack={() => setShowTheory(false)} />
@@ -42,17 +45,28 @@ export default function Trainer({ topicId, onBack }) {
     const ok = normalize(value) === normalize(task.answer)
     setIsCorrect(ok)
     setChecked(true)
-    recordAttempt(task.id, ok)
+    recordAttempt(task.id || `${topicId}-gen`, ok)
   }
 
   function next() {
-    setIndex((i) => (i + 1) % tasks.length)
+    if (isGenerated) {
+      setGenTask(generateTask(topicId))
+    } else {
+      setIndex((i) => (i + 1) % tasks.length)
+    }
     setValue('')
     setChecked(false)
     setIsCorrect(false)
   }
 
   function shuffle() {
+    if (isGenerated) {
+      setGenTask(generateTask(topicId))
+      setValue('')
+      setChecked(false)
+      setIsCorrect(false)
+      return
+    }
     const copy = [...tasks]
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
@@ -76,13 +90,14 @@ export default function Trainer({ topicId, onBack }) {
             onClick={shuffle}
             className="text-white/50 hover:text-white text-sm py-2"
           >
-            🔀 Перемешать
+            🔀 {isGenerated ? 'Новое задание' : 'Перемешать'}
           </button>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-3">
           <p className="text-sm text-white/50">
-            Задание {task.examNumber} · {topic?.name}
+            Задание {task.examNumber || topic?.examNumber} · {topic?.name}
+            {isGenerated && ' · уникальное'}
           </p>
           <button
             onClick={() => setShowTheory(true)}
@@ -158,7 +173,7 @@ export default function Trainer({ topicId, onBack }) {
               onClick={next}
               className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3.5 rounded-xl font-medium text-base"
             >
-              Следующее задание →
+              {isGenerated ? 'Новое задание →' : 'Следующее задание →'}
             </button>
           </div>
         )}
