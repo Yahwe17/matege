@@ -13,12 +13,14 @@ import {
 import Trainer from './Trainer.jsx'
 import Diagnostic from './Diagnostic.jsx'
 import Exam from './Exam.jsx'
+import Mistakes from './Mistakes.jsx'
 
 export default function App() {
   const [activeTopic, setActiveTopic] = useState(null)
   const [now, setNow] = useState(new Date())
   const [showDiag, setShowDiag] = useState(false)
   const [showExam, setShowExam] = useState(false)
+  const [showMistakes, setShowMistakes] = useState(false)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -36,6 +38,15 @@ export default function App() {
   const solvedIds = new Set(state.attempts.map((a) => a.taskId))
   const solvedCount = solvedIds.size
   const totalTasks = TASKS.length
+
+  // количество заданий с ошибкой (по последней попытке)
+  const lastAttemptByTask = {}
+  for (const a of state.attempts) {
+    lastAttemptByTask[a.taskId] = a.correct
+  }
+  const mistakeCount = TASKS.filter(
+    (t) => lastAttemptByTask[t.id] === false
+  ).length
 
   useEffect(() => {
     if (!hasAttempts) setShowDiag(true)
@@ -57,6 +68,17 @@ export default function App() {
       <Exam
         onBack={() => {
           setShowExam(false)
+          window.location.reload()
+        }}
+      />
+    )
+  }
+
+  if (showMistakes) {
+    return (
+      <Mistakes
+        onBack={() => {
+          setShowMistakes(false)
           window.location.reload()
         }}
       />
@@ -123,7 +145,7 @@ export default function App() {
         </div>
 
         {/* Пробный экзамен */}
-        <div className="mb-6 rounded-2xl bg-white/5 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-4 rounded-2xl bg-white/5 p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm text-white/50 mb-1">Пробный экзамен</p>
             <p className="text-white/70 text-sm">
@@ -143,6 +165,25 @@ export default function App() {
             className="bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2 rounded-lg text-sm font-medium"
           >
             Начать экзамен →
+          </button>
+        </div>
+
+        {/* Работа над ошибками */}
+        <div className="mb-6 rounded-2xl bg-[#FF6B6B]/10 border border-[#FF6B6B]/30 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm text-[#FFB3B3] mb-1">Работа над ошибками</p>
+            <p className="text-white/70 text-sm">
+              {mistakeCount > 0
+                ? `Заданий с ошибкой: ${mistakeCount}`
+                : 'Ошибок нет — так держать!'}
+            </p>
+          </div>
+          <button
+            onClick={() => setShowMistakes(true)}
+            disabled={mistakeCount === 0}
+            className="bg-[#FF6B6B] hover:bg-[#FF7F7F] disabled:opacity-30 disabled:cursor-not-allowed transition px-4 py-2 rounded-lg text-sm font-medium"
+          >
+            Прорешать →
           </button>
         </div>
 
