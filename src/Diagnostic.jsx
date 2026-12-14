@@ -8,6 +8,8 @@ const DIAG_TASKS = DIAG_TOPIC_IDS.map(
   (tid) => TASKS.find((t) => t.topicId === tid)
 ).filter(Boolean)
 
+const SKIP_KEY = 'matege_diag_skipped'
+
 export default function Diagnostic({ onFinish }) {
   const [step, setStep] = useState(0)
   const [value, setValue] = useState('')
@@ -27,8 +29,14 @@ export default function Diagnostic({ onFinish }) {
       setStep(step + 1)
       setValue('')
     } else {
+      localStorage.setItem(SKIP_KEY, '1')
       setDone(true)
     }
+  }
+
+  function skip() {
+    localStorage.setItem(SKIP_KEY, '1')
+    onFinish()
   }
 
   if (done) {
@@ -57,9 +65,17 @@ export default function Diagnostic({ onFinish }) {
       <div className="max-w-2xl mx-auto">
         <div className="flex justify-between items-center mb-6 sm:mb-8">
           <h2 className="text-lg sm:text-xl font-semibold">Диагностика</h2>
-          <span className="text-white/50 text-sm">
-            {step + 1} / {DIAG_TASKS.length}
-          </span>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={skip}
+              className="text-xs text-white/50 hover:text-white underline underline-offset-4"
+            >
+              Пропустить диагностику →
+            </button>
+            <span className="text-white/50 text-sm">
+              {step + 1} / {DIAG_TASKS.length}
+            </span>
+          </div>
         </div>
 
         <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-6">
@@ -80,7 +96,7 @@ export default function Diagnostic({ onFinish }) {
           />
           {task.image && (
             <div
-              className="mt-4 flex justify-center rounded-xl overflow-hidden"
+              className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
               style={{ backgroundColor: '#141821' }}
               dangerouslySetInnerHTML={{ __html: task.image }}
             />
@@ -103,6 +119,15 @@ export default function Diagnostic({ onFinish }) {
         >
           Ответить
         </button>
+
+        <div className="mt-4 text-center">
+          <button
+            onClick={skip}
+            className="text-sm text-white/40 hover:text-white underline underline-offset-4 py-2"
+          >
+            Пропустить диагностику
+          </button>
+        </div>
       </div>
     </div>
   )
