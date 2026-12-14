@@ -14,6 +14,7 @@ import Trainer from './Trainer.jsx'
 import Diagnostic from './Diagnostic.jsx'
 import Exam from './Exam.jsx'
 import Mistakes from './Mistakes.jsx'
+import Part2 from './Part2.jsx'
 
 const SKIP_KEY = 'matege_diag_skipped'
 
@@ -35,6 +36,7 @@ export default function App() {
   const [showDiag, setShowDiag] = useState(false)
   const [showExam, setShowExam] = useState(false)
   const [showMistakes, setShowMistakes] = useState(false)
+  const [showPart2, setShowPart2] = useState(false)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -89,6 +91,17 @@ export default function App() {
       <Mistakes
         onBack={() => {
           setShowMistakes(false)
+          window.location.reload()
+        }}
+      />
+    )
+  }
+
+  if (showPart2) {
+    return (
+      <Part2
+        onBack={() => {
+          setShowPart2(false)
           window.location.reload()
         }}
       />
@@ -157,9 +170,9 @@ export default function App() {
         {/* Пробный экзамен */}
         <div className="mb-4 rounded-2xl bg-white/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-sm text-white/50 mb-1">Пробный экзамен</p>
+            <p className="text-sm text-white/50 mb-1">Пробный экзамен (часть 1)</p>
             <p className="text-white/70 text-sm">
-              19 заданий · 3 ч 55 мин
+              12 заданий · 3 ч 55 мин
               {lastExam && (
                 <>
                   {' · '}последний результат:{' '}
@@ -175,6 +188,22 @@ export default function App() {
             className="w-full sm:w-auto bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2.5 rounded-lg text-sm font-medium"
           >
             Начать экзамен →
+          </button>
+        </div>
+
+        {/* Часть 2 */}
+        <div className="mb-4 rounded-2xl bg-white/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p className="text-sm text-white/50 mb-1">Часть 2 (развёрнутые задания)</p>
+            <p className="text-white/70 text-sm">
+              Задания 13–19 · самопроверка по критериям
+            </p>
+          </div>
+          <button
+            onClick={() => setShowPart2(true)}
+            className="w-full sm:w-auto bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2.5 rounded-lg text-sm font-medium"
+          >
+            Открыть часть 2 →
           </button>
         </div>
 
