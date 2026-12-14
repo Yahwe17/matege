@@ -189,9 +189,19 @@ export const TASKS = [
   },
   {
     id: 't7-2', topicId: 't7', examNumber: 7, difficulty: 'base',
-    text: 'Найдите производную функции f(x) = sin x в точке x = 0.',
-    answer: '1',
-    solution: "f'(x) = cos x. cos 0 = 1.",
+    text: 'На рисунке изображён график производной функции f(x). Найдите количество точек, в которых f\'(x) = 0.',
+    answer: '2',
+    solution: 'Точки, где производная равна нулю, — это пересечения графика производной с осью Ox. На рисунке их 2.',
+    image: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <line x1="20" y1="100" x2="280" y2="100" stroke="#555" stroke-width="1.5"/>
+      <line x1="50" y1="160" x2="50" y2="20" stroke="#555" stroke-width="1.5"/>
+      <text x="275" y="95" fill="#999" font-size="11">x</text>
+      <text x="55" y="30" fill="#999" font-size="11">y</text>
+      <path d="M 60,80 C 90,40 120,40 150,100 C 180,160 210,160 240,120"
+            fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
+      <circle cx="100" cy="60" r="4" fill="#FF6B6B"/>
+      <circle cx="180" cy="130" r="4" fill="#FF6B6B"/>
+    </svg>`,
   },
 
   // --- 8. Стереометрия ---
@@ -200,12 +210,28 @@ export const TASKS = [
     text: 'Ребро куба равно 3. Найдите его объём.',
     answer: '27',
     solution: 'Объём куба: V = a³ = 3³ = 27.',
+    image: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80,140 80,50 180,50 180,140" fill="none" stroke="#6C5CE7" stroke-width="2"/>
+      <polygon points="80,50 120,20 220,20 180,50" fill="none" stroke="#6C5CE7" stroke-width="2"/>
+      <polygon points="180,140 220,110 220,20 180,50" fill="none" stroke="#6C5CE7" stroke-width="2"/>
+      <text x="60" y="100" fill="#fff" font-size="12">3</text>
+      <text x="125" y="160" fill="#aaa" font-size="12">a = 3</text>
+    </svg>`,
   },
   {
     id: 't8-2', topicId: 't8', examNumber: 8, difficulty: 'base',
     text: 'Радиус основания цилиндра равен 2, высота равна 5. Найдите объём цилиндра, делённый на π.',
     answer: '20',
     solution: 'V = πr²h = π · 4 · 5 = 20π. Делим на π: 20.',
+    image: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="150" cy="50" rx="60" ry="20" fill="none" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="90" y1="50" x2="90" y2="140" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="210" y1="50" x2="210" y2="140" stroke="#6C5CE7" stroke-width="2"/>
+      <ellipse cx="150" cy="140" rx="60" ry="20" fill="none" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="150" y1="50" x2="210" y2="50" stroke="#777" stroke-dasharray="4 4" stroke-width="1"/>
+      <text x="165" y="45" fill="#aaa" font-size="12">r = 2</text>
+      <text x="220" y="100" fill="#fff" font-size="12">h = 5</text>
+    </svg>`,
   },
 
   // --- 9. Вычисления и преобразования ---
@@ -256,6 +282,16 @@ export const TASKS = [
     text: 'Найдите точку минимума функции f(x) = x² − 6x + 5.',
     answer: '3',
     solution: "f'(x) = 2x − 6 = 0 → x = 3. При переходе через 3 производная меняет знак с − на +, значит это минимум.",
+    image: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <line x1="20" y1="120" x2="280" y2="120" stroke="#555" stroke-width="1.5"/>
+      <line x1="150" y1="160" x2="150" y2="20" stroke="#555" stroke-width="1.5"/>
+      <text x="275" y="115" fill="#999" font-size="11">x</text>
+      <text x="155" y="30" fill="#999" font-size="11">y</text>
+      <path d="M 60,160 Q 150,20 240,160" fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
+      <circle cx="150" cy="90" r="4" fill="#FF6B6B"/>
+      <line x1="150" y1="90" x2="150" y2="120" stroke="#777" stroke-dasharray="3 3" stroke-width="1"/>
+      <text x="145" y="135" fill="#999" font-size="11">3</text>
+    </svg>`,
   },
   {
     id: 't12-2', topicId: 't12', examNumber: 12, difficulty: 'base',
