@@ -476,15 +476,15 @@ export const GENERATORS = {
 
     const y0 = a * x0 * x0 + b * x0 + c
 
-    let S = 16
-    for (let tryS = 16; tryS >= 4; tryS -= 4) {
-      const half = 150 / tryS
-      const yFar = a * half * half + b * half + c
-      if (Math.abs(yFar - y0) * tryS <= 70) {
-        S = tryS
-        break
+    let S = 2
+    for (let tryS = 16; tryS >= 2; tryS -= 2) {
+      let ok = true
+      for (let i = -6; i <= 6; i += 1) {
+        const xx = x0 + i
+        const yy = a * xx * xx + b * xx + c
+        if (Math.abs((yy - y0) * tryS) > 80) { ok = false; break }
       }
-      S = 4
+      if (ok) { S = tryS; break }
     }
 
     const cx = 150 - x0 * S
