@@ -1,8 +1,100 @@
+import { TOPICS } from './topics.js'
+import {
+  loadProgress,
+  topicMastery,
+  overallMastery,
+  weakTopic,
+  daysUntilExam,
+  setExamDate,
+} from './storage.js'
+
 export default function App() {
+  const state = loadProgress()
+  const overall = overallMastery()
+  const weak = weakTopic()
+  const days = daysUntilExam(state.examDate)
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6">
-      <h1 className="text-5xl font-bold mb-4">МатЕГЭ</h1>
-      <p className="text-white/60 text-lg">Прототип загружен. Идём дальше.</p>
+    <div className="min-h-screen bg-[#0F1117] text-white p-6">
+      <div className="max-w-3xl mx-auto">
+        <header className="flex justify-between items-center mb-10">
+          <h1 className="text-3xl font-bold tracking-tight">МатЕГЭ</h1>
+          <span className="text-sm text-white/50">профиль · 2026</span>
+        </header>
+
+        {/* Дата экзамена */}
+        <div className="mb-6 rounded-2xl bg-white/5 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-sm text-white/50 mb-1">Дата экзамена</p>
+            <input
+              type="date"
+              value={state.examDate || ''}
+              onChange={(e) => {
+                setExamDate(e.target.value)
+                window.location.reload()
+              }}
+              className="bg-transparent border border-white/20 rounded-lg px-3 py-2 text-white"
+            />
+          </div>
+          <div className="text-right">
+            <p className="text-sm text-white/50 mb-1">До экзамена</p>
+            <p className="text-3xl font-bold">
+              {days === null ? '—' : `${days} дн.`}
+            </p>
+          </div>
+        </div>
+
+        {/* Готовность + слабая тема */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <div className="rounded-2xl bg-white/5 p-5">
+            <p className="text-sm text-white/50 mb-1">Готовность</p>
+            <p className="text-4xl font-bold">{overall}%</p>
+          </div>
+
+          <div className="rounded-2xl bg-[#6C5CE7]/15 border border-[#6C5CE7]/40 p-5">
+            <p className="text-sm text-[#A29BFE] mb-1">Слабая тема</p>
+            {weak ? (
+              <>
+                <p className="text-lg font-semibold mb-1">
+                  Задание {weak.examNumber}
+                </p>
+                <p className="text-white/70 text-sm">{weak.name}</p>
+              </>
+            ) : (
+              <p className="text-white/70 text-sm">Пока нечего тренировать — начните решать</p>
+            )}
+          </div>
+        </div>
+
+        {/* Прогресс по темам */}
+        <div>
+          <div className="flex justify-between text-sm text-white/50 mb-3">
+            <span>Прогресс по темам</span>
+            <span>серия: {state.streakDays} дн.</span>
+          </div>
+          <div className="space-y-2">
+            {TOPICS.map((t) => {
+              const pct = topicMastery(t.id)
+              return (
+                <div key={t.id} className="flex items-center gap-3">
+                  <span className="w-8 text-right text-white/40 text-sm">
+                    {t.examNumber}
+                  </span>
+                  <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full bg-[#51CF66] rounded-full transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="w-10 text-right text-sm text-white/60">
+                    {pct}%
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
