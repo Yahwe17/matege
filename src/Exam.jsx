@@ -137,7 +137,7 @@ export default function Exam({ onBack }) {
               style={{
                 backgroundImage:
                   'linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)',
-                backgroundSize: '16px 16px',
+                backgroundSize: `${task.gridSize || 16}px ${task.gridSize || 16}px`,
                 backgroundColor: '#141821',
               }}
               dangerouslySetInnerHTML={{ __html: task.image }}
