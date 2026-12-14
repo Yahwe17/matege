@@ -97,9 +97,9 @@ export default function Part2({ onBack }) {
               setUserAnswer(e.target.value)
               saveAnswer()
             }}
-            rows={4}
+            rows={5}
             placeholder="Запишите ход решения и ответ..."
-            className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-sm text-white outline-none focus:border-[#6C5CE7] resize-y"
+            className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-sm text-white outline-none focus:border-[#6C5CE7] resize-y whitespace-pre-wrap break-words overflow-y-auto overflow-x-hidden"
           />
         </div>
 
