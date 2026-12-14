@@ -22,21 +22,57 @@ export const TASKS = [
   // --- 2. Чтение графика функции ---
   {
     id: 't2-1', topicId: 't2', examNumber: 2, difficulty: 'base',
-    text: 'На графике показана зависимость температуры от времени. Определите по графику, сколько минут температура была выше 40 °C. (Условно: график идёт выше 40 °C с 20-й по 50-ю минуту.)',
+    text: 'На графике показана зависимость температуры от времени. Определите по графику, сколько минут температура была выше 40 °C.',
     answer: '30',
     solution: 'Температура выше 40 °C на участке от 20 до 50 минут. Разница: 50 − 20 = 30 минут.',
+    image: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="150" x2="280" y2="150" stroke="#555" stroke-width="1.5"/>
+      <line x1="40" y1="150" x2="40" y2="20" stroke="#555" stroke-width="1.5"/>
+      <line x1="40" y1="70" x2="280" y2="70" stroke="#777" stroke-dasharray="4 4" stroke-width="1"/>
+      <text x="45" y="66" fill="#999" font-size="11">40°C</text>
+      <text x="60" y="165" fill="#999" font-size="11">20</text>
+      <text x="150" y="165" fill="#999" font-size="11">50</text>
+      <text x="245" y="165" fill="#999" font-size="11">90</text>
+      <text x="18" y="158" fill="#999" font-size="11">0</text>
+      <text x="10" y="30" fill="#999" font-size="11">t, °C</text>
+      <polyline points="40,150 60,70 150,70 245,150" fill="none" stroke="#6C5CE7" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="60" cy="70" r="3" fill="#6C5CE7"/>
+      <circle cx="150" cy="70" r="3" fill="#6C5CE7"/>
+    </svg>`,
   },
   {
     id: 't2-2', topicId: 't2', examNumber: 2, difficulty: 'base',
-    text: 'Функция задана графиком. Найдите значение функции при x = 2. (Условно: при x = 2 значение равно −3.)',
+    text: 'Функция задана графиком. Найдите значение функции при x = 2.',
     answer: '-3',
     solution: 'Находим на оси x точку 2, опускаем перпендикуляр до графика и читаем значение по оси y: −3.',
+    image: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <line x1="20" y1="120" x2="280" y2="120" stroke="#555" stroke-width="1.5"/>
+      <line x1="150" y1="160" x2="150" y2="20" stroke="#555" stroke-width="1.5"/>
+      <text x="275" y="115" fill="#999" font-size="11">x</text>
+      <text x="155" y="30" fill="#999" font-size="11">y</text>
+      <text x="160" y="135" fill="#999" font-size="11">2</text>
+      <text x="135" y="95" fill="#999" font-size="11">−3</text>
+      <line x1="170" y1="120" x2="170" y2="90" stroke="#777" stroke-dasharray="3 3" stroke-width="1"/>
+      <line x1="150" y1="90" x2="170" y2="90" stroke="#777" stroke-dasharray="3 3" stroke-width="1"/>
+      <polyline points="60,40 100,80 150,90 200,130 250,150" fill="none" stroke="#6C5CE7" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="170" cy="90" r="3" fill="#6C5CE7"/>
+    </svg>`,
   },
   {
     id: 't2-3', topicId: 't2', examNumber: 2, difficulty: 'base',
-    text: 'На рисунке изображён график функции. Найдите количество точек, в которых производная равна 0. (Условно: 4 точки экстремума.)',
+    text: 'На рисунке изображён график функции. Найдите количество точек, в которых производная равна 0.',
     answer: '4',
     solution: 'Производная равна нулю в точках экстремума — там, где касательная горизонтальна. На графике таких точек 4.',
+    image: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <line x1="20" y1="100" x2="280" y2="100" stroke="#555" stroke-width="1.5"/>
+      <line x1="40" y1="160" x2="40" y2="20" stroke="#555" stroke-width="1.5"/>
+      <path d="M 50,120 C 70,40 90,40 110,80 C 130,120 150,120 170,70 C 190,20 210,20 230,70 C 245,105 255,95 270,60"
+            fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
+      <circle cx="70" cy="60" r="4" fill="#FF6B6B"/>
+      <circle cx="100" cy="90" r="4" fill="#FF6B6B"/>
+      <circle cx="160" cy="80" r="4" fill="#FF6B6B"/>
+      <circle cx="205" cy="50" r="4" fill="#FF6B6B"/>
+    </svg>`,
   },
 
   // --- 3. Планиметрия: треугольники ---
@@ -45,12 +81,31 @@ export const TASKS = [
     text: 'В треугольнике ABC угол C равен 90°, AC = 6, BC = 8. Найдите AB.',
     answer: '10',
     solution: 'По теореме Пифагора: AB² = AC² + BC² = 36 + 64 = 100, AB = 10.',
+    image: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80,140 80,40 240,140" fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
+      <rect x="80" y="125" width="15" height="15" fill="none" stroke="#999" stroke-width="1"/>
+      <text x="65" y="45" fill="#aaa" font-size="13">A</text>
+      <text x="250" y="145" fill="#aaa" font-size="13">B</text>
+      <text x="65" y="155" fill="#aaa" font-size="13">C</text>
+      <text x="55" y="95" fill="#fff" font-size="12">6</text>
+      <text x="170" y="155" fill="#fff" font-size="12">8</text>
+      <text x="170" y="85" fill="#fff" font-size="12">?</text>
+    </svg>`,
   },
   {
     id: 't3-2', topicId: 't3', examNumber: 3, difficulty: 'base',
     text: 'В треугольнике ABC стороны AC = 4, BC = 5, угол C = 90°. Найдите площадь треугольника.',
     answer: '10',
     solution: 'Площадь прямоугольного треугольника = половина произведения катетов: S = ½ · 4 · 5 = 10.',
+    image: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="80,140 80,50 220,140" fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
+      <rect x="80" y="125" width="15" height="15" fill="none" stroke="#999" stroke-width="1"/>
+      <text x="65" y="55" fill="#aaa" font-size="13">A</text>
+      <text x="230" y="145" fill="#aaa" font-size="13">B</text>
+      <text x="65" y="155" fill="#aaa" font-size="13">C</text>
+      <text x="55" y="100" fill="#fff" font-size="12">4</text>
+      <text x="155" y="155" fill="#fff" font-size="12">5</text>
+    </svg>`,
   },
   {
     id: 't3-3', topicId: 't3', examNumber: 3, difficulty: 'base',
@@ -111,6 +166,18 @@ export const TASKS = [
     text: 'Точка O — центр окружности. Угол AOB равен 60°. Найдите вписанный угол ACB, опирающийся на ту же дугу AB.',
     answer: '30',
     solution: 'Вписанный угол равен половине центрального, опирающегося на ту же дугу: 60° ÷ 2 = 30°.',
+    image: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="150" cy="100" r="70" fill="none" stroke="#555" stroke-width="1.5"/>
+      <circle cx="150" cy="100" r="3" fill="#aaa"/>
+      <text x="155" y="115" fill="#aaa" font-size="12">O</text>
+      <line x1="150" y1="100" x2="95" y2="60" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="150" y1="100" x2="205" y2="60" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="95" y1="60" x2="150" y2="155" stroke="#FF6B6B" stroke-width="2"/>
+      <line x1="205" y1="60" x2="150" y2="155" stroke="#FF6B6B" stroke-width="2"/>
+      <text x="80" y="55" fill="#aaa" font-size="12">A</text>
+      <text x="210" y="55" fill="#aaa" font-size="12">B</text>
+      <text x="145" y="172" fill="#aaa" font-size="12">C</text>
+    </svg>`,
   },
 
   // --- 7. Производная и графики ---
@@ -208,9 +275,16 @@ export const TASKS = [
   // --- 14. Стереометрия (часть 2) ---
   {
     id: 't14-1', topicId: 't14', examNumber: 14, difficulty: 'advanced',
-    text: 'В правильной четырёхугольной пирамиде сторона основания равна 4, а высота равна 3. Найдите апофему. (Подсказка: апофема — высота боковой грани; используйте половину стороны основания.)',
+    text: 'В правильной четырёхугольной пирамиде сторона основания равна 4, а высота равна 3. Найдите апофему.',
     answer: 'sqrt(13)',
     solution: 'Половина стороны основания = 2. Апофема = √(h² + 2²) = √(9 + 4) = √13. Ответ можно ввести как sqrt(13).',
+    image: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="150,20 70,150 230,150" fill="none" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="150" y1="20" x2="150" y2="150" stroke="#777" stroke-dasharray="4 4"/>
+      <line x1="150" y1="150" x2="150" y2="100" stroke="#FF6B6B" stroke-width="2"/>
+      <text x="150" y="165" fill="#aaa" font-size="12">основание 4</text>
+      <text x="160" y="110" fill="#FF6B6B" font-size="12">h=3</text>
+    </svg>`,
   },
 
   // --- 15. Неравенство (часть 2) ---
@@ -224,7 +298,7 @@ export const TASKS = [
   // --- 16. Экономическая задача ---
   {
     id: 't16-1', topicId: 't16', examNumber: 16, difficulty: 'advanced',
-    text: 'Вклад 10 000 рублей размещён под 10% годовых. Какая сумма будет на счёте через 2 года, если проценты капитализируются (прибавляются к вкладу)?',
+    text: 'Вклад 10 000 рублей размещён под 10% годовых. Какая сумма будет на счёте через 2 года, если проценты капитализируются?',
     answer: '12100',
     solution: 'Через 1 год: 10 000 · 1,1 = 11 000. Через 2 года: 11 000 · 1,1 = 12 100.',
   },
@@ -240,7 +314,7 @@ export const TASKS = [
   // --- 18. Задача с параметром ---
   {
     id: 't18-1', topicId: 't18', examNumber: 18, difficulty: 'high',
-    text: 'При каком значении параметра a уравнение x² − 2ax + 4 = 0 имеет ровно один корень? (Укажите положительное значение.)',
+    text: 'При каком положительном значении параметра a уравнение x² − 2ax + 4 = 0 имеет ровно один корень?',
     answer: '2',
     solution: 'Один корень при D = 0: (2a)² − 16 = 0 → 4a² = 16 → a² = 4 → a = 2 (положительное).',
   },
@@ -250,6 +324,6 @@ export const TASKS = [
     id: 't19-1', topicId: 't19', examNumber: 19, difficulty: 'high',
     text: 'Сколько трёхзначных чисел делятся на 5 и не делятся на 10?',
     answer: '90',
-    solution: 'Трёхзначных чисел, оканчивающихся на 5: от 105 до 995, шаг 10 — всего (995 − 105)/10 + 1 = 90. Оканчиваются на 5, значит делятся на 5, но не на 10.',
+    solution: 'Трёхзначных чисел, оканчивающихся на 5: от 105 до 995, шаг 10 — всего (995 − 105)/10 + 1 = 90.',
   },
 ]
