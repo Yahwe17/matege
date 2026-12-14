@@ -474,22 +474,24 @@ export const GENERATORS = {
     const c = randInt(-6, 6)
     const isMin = a > 0
 
-    const cx = 150
-    const cy = 90
+    const y0 = a * x0 * x0 + b * x0 + c
 
     let S = 16
     for (let tryS = 16; tryS >= 4; tryS -= 4) {
       const half = 150 / tryS
       const yFar = a * half * half + b * half + c
-      if (Math.abs(yFar - (a * x0 * x0 + b * x0 + c)) * tryS <= 70) {
+      if (Math.abs(yFar - y0) * tryS <= 70) {
         S = tryS
         break
       }
       S = 4
     }
 
-    const px = (x) => cx + (x - x0) * S
-    const py = (y) => cy - (y - (a * x0 * x0 + b * x0 + c)) * S
+    const cx = 150 - x0 * S
+    const cy = 90 - y0 * S
+
+    const px = (x) => cx + x * S
+    const py = (y) => cy - y * S
 
     const pts = []
     for (let i = -8; i <= 8; i += 0.25) {
@@ -503,8 +505,8 @@ export const GENERATORS = {
       <line x1="0" y1="${cy}" x2="300" y2="${cy}" stroke="#555" stroke-width="1"/>
       <line x1="${cx}" y1="0" x2="${cx}" y2="180" stroke="#555" stroke-width="1"/>
       <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
-      <circle cx="${px(x0)}" cy="${py(a * x0 * x0 + b * x0 + c)}" r="4" fill="#FF6B6B"/>
-      <text x="${cx + 8}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
+      <circle cx="${px(x0)}" cy="${py(y0)}" r="4" fill="#FF6B6B"/>
+      <text x="${px(x0) + 8}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
     </svg>`
     return {
       text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${poly(a, b, c)}.`,
