@@ -18,6 +18,7 @@ export default function Exam({ onBack }) {
   const [answers, setAnswers] = useState({})
   const [timeLeft, setTimeLeft] = useState(235 * 60) // 3 ч 55 мин
   const [finished, setFinished] = useState(false)
+  const [warnEmpty, setWarnEmpty] = useState(false)
 
   const task = tasks[index]
 
@@ -40,21 +41,34 @@ export default function Exam({ onBack }) {
     return s.trim().replace(',', '.').replace(/\s+/g, '')
   }
 
-  function saveAnswerAndNext() {
-    setAnswers({ ...answers, [task.id]: value })
+  function goTo(newIndex) {
+    // сохраняем текущий ответ перед переходом
+    setAnswers((prev) => ({ ...prev, [task.id]: value }))
+    setIndex(newIndex)
+    setValue(answers[tasks[newIndex]?.id] || '')
+    setWarnEmpty(false)
+  }
+
+  function handleNext() {
+    if (!value.trim()) {
+      setWarnEmpty(true)
+      return
+    }
     if (index + 1 < tasks.length) {
-      setIndex(index + 1)
-      setValue(answers[tasks[index + 1]?.id] || '')
+      goTo(index + 1)
     } else {
       finish()
     }
   }
 
+  function handlePrev() {
+    if (index > 0) goTo(index - 1)
+  }
+
   function finish() {
     if (finished) return
-    // проверяем и записываем попытки
     const result = tasks.map((t) => {
-      const userAnswer = answers[t.id] ?? value
+      const userAnswer = answers[t.id] ?? (t.id === task.id ? value : '')
       const correct = normalize(userAnswer) === normalize(t.answer)
       recordAttempt(t.id, correct)
       return { task: t, userAnswer, correct }
@@ -133,17 +147,39 @@ export default function Exam({ onBack }) {
         <input
           type="text"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value)
+            if (warnEmpty) setWarnEmpty(false)
+          }}
           placeholder="Введите ответ"
-          className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-white outline-none focus:border-[#6C5CE7] mb-4"
+          className={`w-full rounded-xl bg-white/5 border px-4 py-3 text-white outline-none mb-2 ${
+            warnEmpty ? 'border-[#FF6B6B]' : 'border-white/20 focus:border-[#6C5CE7]'
+          }`}
         />
 
-        <button
-          onClick={saveAnswerAndNext}
-          className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3 rounded-xl font-medium"
-        >
-          {index + 1 < tasks.length ? 'Сохранить и дальше →' : 'Завершить и проверить'}
-        </button>
+        {warnEmpty && (
+          <p className="text-[#FF6B6B] text-sm mb-4">
+            Поле не заполнено. Введите ответ или перейдите к другому заданию.
+          </p>
+        )}
+
+        {!warnEmpty && <div className="mb-4" />}
+
+        <div className="flex gap-3">
+          <button
+            onClick={handlePrev}
+            disabled={index === 0}
+            className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-sm"
+          >
+            ← Назад
+          </button>
+          <button
+            onClick={handleNext}
+            className="flex-1 bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3 rounded-xl font-medium"
+          >
+            {index + 1 < tasks.length ? 'Сохранить и дальше →' : 'Завершить и проверить'}
+          </button>
+        </div>
       </div>
     </div>
   )
