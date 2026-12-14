@@ -1,529 +1,134 @@
-function randInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min
-}
-function pick(arr) {
-  return arr[Math.floor(Math.random() * arr.length)]
-}
-function frac(num, den) {
-  return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`
-}
-
-const GRID = 16
-function snap(v) {
-  return Math.round(v / GRID) * GRID
-}
-const defsGrid = `<defs><pattern id="grid" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><path d="M ${GRID} 0 L 0 0 0 ${GRID}" fill="none" stroke="#2a2f3a" stroke-width="1"/></pattern></defs><rect width="300" height="180" fill="url(#grid)"/>`
-
-function poly(a, b, c) {
-  const bPart = b === 0 ? '' : (b > 0 ? ` + ${b}x` : ` − ${-b}x`)
-  const cPart = c === 0 ? '' : (c > 0 ? ` + ${c}` : ` − ${-c}`)
-  return `${a}x<sup>2</sup>${bPart}${cPart}`
-}
-
-export const GENERATORS = {
-  n1: () => {
-    const type = randInt(1, 3)
-    if (type === 1) {
-      const triples = [[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25]]
-      const [a,b,c] = pick(triples)
-      const max = Math.max(a,b,c)
-      const sa = snap((a / max) * 128)
-      const sb = snap((b / max) * 128)
-      const x0 = snap(64), y0 = snap(160)
-      const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-        ${defsGrid}
-        <polygon points="${x0},${y0} ${x0},${y0-sa} ${x0+sb},${y0}" fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
-        <rect x="${x0}" y="${y0-16}" width="16" height="16" fill="none" stroke="#999" stroke-width="1"/>
-        <text x="${x0-16}" y="${y0-sa-6}" fill="#aaa" font-size="13">A</text>
-        <text x="${x0+sb+8}" y="${y0+8}" fill="#aaa" font-size="13">B</text>
-        <text x="${x0-16}" y="${y0+20}" fill="#aaa" font-size="13">C</text>
-        <text x="${x0-24}" y="${y0-sa/2}" fill="#fff" font-size="12">${a}</text>
-        <text x="${x0+sb/2}" y="${y0+20}" fill="#fff" font-size="12">${b}</text>
-        <text x="${x0+sb/2+12}" y="${y0-sa/2-8}" fill="#fff" font-size="12">?</text>
-      </svg>`
-      return {
-        text: `В треугольнике ABC угол C равен 90°, AC = ${a}, BC = ${b}. Найдите AB.`,
-        answer: String(c),
-        solution: `По теореме Пифагора: AB<sup>2</sup> = ${a}<sup>2</sup> + ${b}<sup>2</sup> = ${a*a} + ${b*b} = ${c*c}, AB = ${c}.`,
-        image,
-      }
-    }
-    if (type === 2) {
-      const even = randInt(1, 6) * 2
-      const s = (even*even)/4
-      const side = snap((even / 12) * 96)
-      const h = snap(side * Math.sqrt(3) / 2)
-      const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-        ${defsGrid}
-        <polygon points="${snap(150)},${snap(128 - h)} ${snap(150 - side/2)},128 ${snap(150 + side/2)},128" fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
-        <text x="150" y="112" fill="#fff" font-size="12" text-anchor="middle">${even}</text>
-        <text x="150" y="148" fill="#aaa" font-size="12" text-anchor="middle">равносторонний</text>
-      </svg>`
-      return {
-        text: `Сторона равностороннего треугольника равна ${even}. Найдите его площадь, делённую на √3.`,
-        answer: String(s),
-        solution: `S = ${frac(`${even}<sup>2</sup>√3`, '4')} = ${s}√3. Делим на √3: ${s}.`,
-        image,
-      }
-    }
-    const r = randInt(2, 12)
-    const R = snap(48 + r * 2)
-    const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-      ${defsGrid}
-      <circle cx="150" cy="90" r="${R}" fill="none" stroke="#6C5CE7" stroke-width="2"/>
-      <line x1="150" y1="90" x2="${150 + R}" y2="90" stroke="#777" stroke-dasharray="4 4" stroke-width="1"/>
-      <circle cx="150" cy="90" r="3" fill="#aaa"/>
-      <text x="150" y="108" fill="#aaa" font-size="12" text-anchor="middle">O</text>
-      <text x="${150 + R/2}" y="82" fill="#fff" font-size="12" text-anchor="middle">r=${r}</text>
-    </svg>`
-    return {
-      text: `Найдите длину окружности радиуса ${r}, делённую на π.`,
-      answer: String(2*r),
-      solution: `C = 2πr = ${2*r}π. Делим на π: ${2*r}.`,
-      image,
-    }
+export const THEORY = {
+  n1: {
+    title: 'Планиметрия',
+    steps: [
+      { heading: 'Что это за тема', body: 'Треугольники, четырёхугольники, окружности. Главное — теорема Пифагора, площадь и углы.' },
+      { heading: 'Формулы', body: '• Сумма углов треугольника = 180°.\n• Пифагор: a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup> (только прямоугольный).\n• Площадь треугольника: S = ½ · a · h.\n• Площадь прямоугольного: S = ½ · a · b.\n• Равносторонний: S = <span class="frac"><span class="num">a<sup>2</sup>√3</span><span class="den">4</span></span>.\n• Диаметр d = 2r, длина C = 2πr, площадь круга S = πr<sup>2</sup>.' },
+      { heading: 'Пример', body: 'Катеты 6 и 8 → AB<sup>2</sup> = 36 + 64 = 100 → AB = 10.' },
+      { heading: 'Как не ошибиться', body: '• Пифагор только для прямоугольных.\n• В ответе — число, не «√100».\n• Проверяйте, что радиус, а не диаметр.' },
+      { heading: 'Типичные ошибки', body: '• Применяют теорему Пифагора в непрямоугольном треугольнике.\n• Путают катеты и гипотенузу (гипотенуза — самая длинная сторона).\n• Забывают умножить радиус на 2 при поиске диаметра.' },
+      { heading: 'Что ещё встречается', body: '• Вписанный угол равен половине центрального.\n• Сумма острых углов прямоугольного треугольника = 90°.\n• Катет напротив угла 30° равен половине гипотенузы.' },
+    ],
   },
-
-  n2: () => {
-    const type = randInt(1, 3)
-    if (type === 1) {
-      const ax = randInt(-4, 4), ay = randInt(-3, 3)
-      const bx = randInt(-4, 4), by = randInt(-3, 3)
-      const px = (x) => 150 + x * GRID
-      const py = (y) => 90 - y * GRID
-      const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-        ${defsGrid}
-        <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
-        <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
-        <line x1="150" y1="90" x2="${px(ax)}" y2="${py(ay)}" stroke="#6C5CE7" stroke-width="2"/>
-        <line x1="150" y1="90" x2="${px(bx)}" y2="${py(by)}" stroke="#FF6B6B" stroke-width="2"/>
-        <text x="${px(ax)+6}" y="${py(ay)-6}" fill="#A29BFE" font-size="12">a</text>
-        <text x="${px(bx)+6}" y="${py(by)-6}" fill="#FFB3B3" font-size="12">b</text>
-      </svg>`
-      return {
-        text: `Даны векторы a(${ax}; ${ay}) и b(${bx}; ${by}). Найдите скалярное произведение a · b.`,
-        answer: String(ax*bx + ay*by),
-        solution: `a · b = ${ax}·${bx} + ${ay}·${by} = ${ax*bx + ay*by}.`,
-        image,
-      }
-    }
-    if (type === 2) {
-      const triples = [[3,4,5],[6,8,10],[5,12,13],[8,15,17]]
-      const [x,y,len] = pick(triples)
-      const px = 150 + x * GRID
-      const py = 90 - y * GRID
-      const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-        ${defsGrid}
-        <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
-        <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
-        <line x1="150" y1="90" x2="${px}" y2="${py}" stroke="#6C5CE7" stroke-width="2"/>
-        <circle cx="${px}" cy="${py}" r="3" fill="#6C5CE7"/>
-        <text x="${px+6}" y="${py-6}" fill="#A29BFE" font-size="12">a(${x};${y})</text>
-      </svg>`
-      return {
-        text: `Найдите длину вектора a(${x}; ${y}).`,
-        answer: String(len),
-        solution: `|a| = √(${x}<sup>2</sup> + ${y}<sup>2</sup>) = ${len}.`,
-        image,
-      }
-    }
-    const [a,b,c] = pick([[3,4,5],[6,8,10]])
-    const x1 = randInt(-4, 2), y1 = randInt(-3, 2)
-    const x2 = x1 + a, y2 = y1 + b
-    const px = (x) => 150 + x * GRID
-    const py = (y) => 90 - y * GRID
-    const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-      ${defsGrid}
-      <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
-      <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
-      <line x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}" stroke="#6C5CE7" stroke-width="2"/>
-      <circle cx="${px(x1)}" cy="${py(y1)}" r="3" fill="#6C5CE7"/>
-      <circle cx="${px(x2)}" cy="${py(y2)}" r="3" fill="#6C5CE7"/>
-      <text x="${px(x1)-12}" y="${py(y1)-6}" fill="#A29BFE" font-size="12">A</text>
-      <text x="${px(x2)+6}" y="${py(y2)-6}" fill="#A29BFE" font-size="12">B</text>
-    </svg>`
-    return {
-      text: `Даны точки A(${x1}; ${y1}) и B(${x2}; ${y2}). Найдите длину отрезка AB.`,
-      answer: String(c),
-      solution: `AB = √(${a}<sup>2</sup> + ${b}<sup>2</sup>) = ${c}.`,
-      image,
-    }
+  n2: {
+    title: 'Векторы и координаты',
+    steps: [
+      { heading: 'Что это за тема', body: 'Действия с векторами и координатами: длина, скалярное произведение, середина отрезка.' },
+      { heading: 'Формулы', body: '• Длина вектора a(x; y): |a| = √(x<sup>2</sup> + y<sup>2</sup>).\n• Скалярное: a · b = x<sub>1</sub>x<sub>2</sub> + y<sub>1</sub>y<sub>2</sub>.\n• Расстояние между точками: √((x<sub>2</sub>−x<sub>1</sub>)<sup>2</sup> + (y<sub>2</sub>−y<sub>1</sub>)<sup>2</sup>).\n• Середина отрезка: ((x<sub>1</sub>+x<sub>2</sub>)/2; (y<sub>1</sub>+y<sub>2</sub>)/2).' },
+      { heading: 'Пример', body: 'a(3; 4), b(1; 2). a · b = 3·1 + 4·2 = 11.' },
+      { heading: 'Как не ошибиться', body: '• Не путайте длину и скалярное произведение.\n• Знаки координат важны — работайте аккуратно с минусами.' },
+      { heading: 'Типичные ошибки', body: '• Забывают возвести в квадрат отрицательные координаты.\n• Складывают координаты вместо умножения при скалярном произведении.\n• Путают сумму координат середины с самой координатой.' },
+      { heading: 'Что ещё встречается', body: '• Векторы равны, если равны их координаты.\n• Векторы коллинеарны, если их координаты пропорциональны.\n• Скалярное произведение = 0, если векторы перпендикулярны.' },
+    ],
   },
-
-  n3: () => {
-    const type = randInt(1, 4)
-    if (type === 1) {
-      const a = randInt(2, 10)
-      return {
-        text: `Ребро куба равно ${a}. Найдите его объём.`,
-        answer: String(a*a*a),
-        solution: `V = a<sup>3</sup> = ${a}<sup>3</sup> = ${a*a*a}.`,
-      }
-    }
-    if (type === 2) {
-      const r = randInt(1, 9), h = randInt(1, 9)
-      return {
-        text: `Радиус основания цилиндра равен ${r}, высота равна ${h}. Найдите объём цилиндра, делённый на π.`,
-        answer: String(r*r*h),
-        solution: `V = πr<sup>2</sup>h = π · ${r}<sup>2</sup> · ${h} = ${r*r*h}π. Делим на π: ${r*r*h}.`,
-      }
-    }
-    if (type === 3) {
-      const a = randInt(1, 9)
-      return {
-        text: `Найдите объём прямоугольного параллелепипеда с рёбрами ${a}, ${a+1} и ${a+2}.`,
-        answer: String(a*(a+1)*(a+2)),
-        solution: `V = ${a}·${a+1}·${a+2} = ${a*(a+1)*(a+2)}.`,
-      }
-    }
-    const r = randInt(1, 6)
-    return {
-      text: `Радиус шара равен ${r}. Найдите его объём, делённый на π.`,
-      answer: String((4*r*r*r)/3),
-      solution: `V = ${frac('4', '3')}πr<sup>3</sup> = ${frac('4', '3')}π · ${r*r*r} = ${(4*r*r*r)/3}π. Делим на π: ${(4*r*r*r)/3}.`,
-    }
+  n3: {
+    title: 'Стереометрия',
+    steps: [
+      { heading: 'Что это за тема', body: 'Объёмы и площади фигур: куб, параллелепипед, цилиндр, конус, шар.' },
+      { heading: 'Формулы', body: '• Куб: V = a<sup>3</sup>, S = 6a<sup>2</sup>.\n• Параллелепипед: V = abc.\n• Цилиндр: V = πr<sup>2</sup>h.\n• Конус: V = <span class="frac"><span class="num">1</span><span class="den">3</span></span>πr<sup>2</sup>h.\n• Шар: V = <span class="frac"><span class="num">4</span><span class="den">3</span></span>πr<sup>3</sup>.\n• Образующая конуса: l = √(r<sup>2</sup> + h<sup>2</sup>).' },
+      { heading: 'Пример', body: 'Цилиндр: r = 2, h = 5. V = π·4·5 = 20π. Делим на π → 20.' },
+      { heading: 'Как не ошибиться', body: '• Различайте радиус и диаметр.\n• Если просят «делённый на π», π сократится.\n• Ответ может быть дробным (например, 36 для шара r=3).' },
+      { heading: 'Типичные ошибки', body: '• Забывают возвести радиус в квадрат (или в куб).\n• Путают объём и площадь поверхности.\n• Не делят на 3 в формулах конуса и пирамиды.' },
+      { heading: 'Что ещё встречается', body: '• Площадь поверхности шара: S = 4πr<sup>2</sup>.\n• Площадь боковой поверхности цилиндра: S<sub>бок</sub> = 2πrh.\n• Объём пирамиды: V = <span class="frac"><span class="num">1</span><span class="den">3</span></span>S<sub>осн</sub> · h.' },
+    ],
   },
-
-  n4: () => {
-    const type = randInt(1, 3)
-    if (type === 1) {
-      const sum = randInt(2, 12)
-      const good = [0,0,1,2,3,4,5,6,5,4,3,2,1][sum]
-      const p = good / 36
-      return {
-        text: `В случайном эксперименте бросают две игральные кости. Найдите вероятность того, что в сумме выпадет ${sum} очков. Ответ округлите до сотых.`,
-        answer: p.toFixed(2).replace('.', ','),
-        solution: `Всего 36 исходов, подходящих ${good}. P = ${good}/36 ≈ ${p.toFixed(2)}.`,
-      }
-    }
-    if (type === 2) {
-      const total = randInt(20, 100)
-      const yellow = randInt(1, Math.floor(total/2))
-      const notY = total - yellow
-      return {
-        text: `В фирме такси ${total} машин, из них ${yellow} — жёлтые. Найдите вероятность того, что приедет не жёлтая машина.`,
-        answer: String(notY/total).replace('.', ','),
-        solution: `Не жёлтых: ${notY}. P = ${notY}/${total} = ${notY/total}.`,
-      }
-    }
-    const total = randInt(10, 50)
-    const happy = randInt(1, Math.floor(total/2))
-    return {
-      text: `На экзамене ${total} билетов, из них ${happy} — счастливые. Найдите вероятность того, что попадётся счастливый.`,
-      answer: String(happy/total).replace('.', ','),
-      solution: `P = ${happy}/${total} = ${happy/total}.`,
-    }
+  n4: {
+    title: 'Вероятность (классическая)',
+    steps: [
+      { heading: 'Что это за тема', body: 'Классическая вероятность: доля подходящих исходов среди всех равновозможных.' },
+      { heading: 'Формулы', body: '• P = (подходящие) / (всего).\n• Два кубика: всего 36 исходов.\n• Монета: 2 исхода за бросок.\n• P(не A) = 1 − P(A).' },
+      { heading: 'Пример', body: 'Две кости, сумма 8: (2,6),(3,5),(4,4),(5,3),(6,2) → 5/36 ≈ 0,14.' },
+      { heading: 'Как не ошибиться', body: '• Читайте, до скольких знаков округлять.\n• Проверяйте, что P от 0 до 1.' },
+      { heading: 'Типичные ошибки', body: '• Забывают про порядок (для двух костей (2,6) и (6,2) — разные исходы).\n• Считают общее число исходов как 12 вместо 36.\n• Не округляют ответ до сотых, когда просят.' },
+      { heading: 'Что ещё встречается', body: '• Вероятность невозможного события = 0, достоверного = 1.\n• Сумма вероятностей противоположных событий = 1.\n• При броске одной кости 6 равновозможных исходов.' },
+    ],
   },
-
-  n5: () => {
-    const type = randInt(1, 3)
-    if (type === 1) {
-      const p1 = randInt(5, 95)/100
-      const p2 = randInt(5, 95)/100
-      return {
-        text: `Вероятность того, что первая машина приедет вовремя, равна ${p1}, вторая — ${p2}. Найдите вероятность того, что обе приедут вовремя.`,
-        answer: String(Number((p1*p2).toFixed(4))).replace('.', ','),
-        solution: `P = ${p1} · ${p2} = ${Number((p1*p2).toFixed(4))}.`,
-      }
-    }
-    if (type === 2) {
-      const p = randInt(5, 95)/100
-      return {
-        text: `Вероятность попадания в мишень при одном выстреле равна ${p}. Найдите вероятность промаха.`,
-        answer: String(Number((1-p).toFixed(2))).replace('.', ','),
-        solution: `P(промах) = 1 − ${p} = ${1-p}.`,
-      }
-    }
-    return {
-      text: `Монету бросают три раза. Найдите вероятность того, что орёл выпадет ровно два раза.`,
-      answer: '0,375',
-      solution: `Всего исходов 8. Подходящих 3. P = ${frac('3', '8')} = 0,375.`,
-    }
+  n5: {
+    title: 'Вероятность (сложные события)',
+    steps: [
+      { heading: 'Что это за тема', body: 'Независимые события: «и», «или», противоположное событие.' },
+      { heading: 'Формулы', body: '• Независимые «и»: P(A и B) = P(A) · P(B).\n• «Или» (несовместные): P(A или B) = P(A) + P(B).\n• Противоположное: P(не A) = 1 − P(A).' },
+      { heading: 'Пример', body: 'P₁ = 0,9, P₂ = 0,8. P(обе) = 0,9·0,8 = 0,72.' },
+      { heading: 'Как не ошибиться', body: '• Не складывайте вероятности для «и».\n• «Хотя бы один» = 1 − P(ни одного).' },
+      { heading: 'Типичные ошибки', body: '• Путают «и» (умножение) и «или» (сложение).\n• Считают P(хотя бы один) как сумму вероятностей без вычитания пересечения.\n• Забывают, что для независимых событий вероятности перемножаются.' },
+      { heading: 'Что ещё встречается', body: '• Для совместных событий: P(A или B) = P(A) + P(B) − P(A и B).\n• Условная вероятность: P(A|B) = P(A и B) / P(B).\n• События независимы, если P(A и B) = P(A) · P(B).' },
+    ],
   },
-
-  n6: () => {
-    const type = randInt(1, 4)
-    if (type === 1) {
-      const a = randInt(2, 9), c = randInt(2, 9)
-      const x = randInt(-9, 9)
-      const b = randInt(1, 20)
-      const d = (a - c) * x + b
-      return {
-        text: `Решите уравнение: ${a}x + ${b} = ${c}x + ${d}. В ответе укажите x.`,
-        answer: String(x),
-        solution: `${a}x − ${c}x = ${d} − ${b} → x = ${x}.`,
-      }
-    }
-    if (type === 2) {
-      const p = randInt(-9, 9)
-      const q = randInt(-9, 9)
-      const b = -(p+q), c = p*q
-      return {
-        text: `Решите уравнение: x<sup>2</sup> ${b>=0?'+ '+b:'− '+(-b)}x ${c>=0?'+ '+c:'− '+(-c)} = 0. В ответе укажите больший корень.`,
-        answer: String(Math.max(p,q)),
-        solution: `Корни: ${p} и ${q}. Больший: ${Math.max(p,q)}.`,
-      }
-    }
-    if (type === 3) {
-      const base = randInt(2, 5)
-      const exp = randInt(2, 4)
-      const target = base**exp
-      const shift = randInt(-3, 3)
-      return {
-        text: `Решите уравнение: ${base}<sup>(x ${shift>=0?'+ '+shift:'− '+(-shift)})</sup> = ${target}. В ответе укажите x.`,
-        answer: String(exp - shift),
-        solution: `${target} = ${base}<sup>${exp}</sup> → x = ${exp - shift}.`,
-      }
-    }
-    const a = randInt(1, 6), b = randInt(1, 9)
-    return {
-      text: `Решите уравнение: log<sub>${a}</sub> x = ${b}. В ответе укажите x.`,
-      answer: String(a**b),
-      solution: `x = ${a}<sup>${b}</sup> = ${a**b}.`,
-    }
+  n6: {
+    title: 'Уравнения',
+    steps: [
+      { heading: 'Что это за тема', body: 'Линейные, квадратные, рациональные, показательные и логарифмические уравнения.' },
+      { heading: 'Формулы', body: '• Линейное: ax + b = cx + d.\n• Квадратное: D = b<sup>2</sup> − 4ac, x = <span class="frac"><span class="num">−b ± √D</span><span class="den">2a</span></span>.\n• Показательное: привести к одному основанию.\n• Логарифмическое: log<sub>a</sub> x = b → x = a<sup>b</sup> (с ОДЗ).' },
+      { heading: 'Пример', body: '2<sup>(x+1)</sup> = 8 = 2<sup>3</sup> → x + 1 = 3 → x = 2.' },
+      { heading: 'Как не ошибиться', body: '• В дробных — проверяйте знаменатель.\n• В логарифмических — ОДЗ.\n• Не теряйте минус при переносе.' },
+      { heading: 'Типичные ошибки', body: '• Забывают про ОДЗ логарифма (выражение под логарифмом > 0).\n• Теряют корень при делении на x.\n• Не проверяют посторонние корни в дробных уравнениях.' },
+      { heading: 'Что ещё встречается', body: '• Тригонометрические: sin x = a → x = (−1)<sup>n</sup> arcsin a + πn.\n• Иррациональные: возведение в квадрат требует проверки.\n• Если просят «больший корень» — сравнивайте оба.' },
+    ],
   },
-
-  n7: () => {
-    const type = randInt(1, 4)
-    if (type === 1) {
-      const a = randInt(2, 5)
-      const m = randInt(2, 6)
-      const n = randInt(1, m)
-      return {
-        text: `Найдите значение выражения: ${a}<sup>${m}</sup> · ${a}<sup>−${n}</sup>.`,
-        answer: String(a**(m-n)),
-        solution: `${a}<sup>(${m}−${n})</sup> = ${a**(m-n)}.`,
-      }
-    }
-    if (type === 2) {
-      const a = randInt(2, 5), m = randInt(1, 5), p = randInt(1, 5)
-      return {
-        text: `Найдите значение выражения: (${a}<sup>${m}</sup>)<sup>${p}</sup>.`,
-        answer: String(a**(m*p)),
-        solution: `${a}<sup>(${m}·${p})</sup> = ${a**(m*p)}.`,
-      }
-    }
-    if (type === 3) {
-      const a = randInt(2, 6), b = randInt(2, 6)
-      return {
-        text: `Найдите значение выражения: √${a*a} · √${b*b}.`,
-        answer: String(a*b),
-        solution: `${a} · ${b} = ${a*b}.`,
-      }
-    }
-    const base = randInt(2, 5), arg = randInt(2, 3), extra = randInt(1, 6)
-    return {
-      text: `Найдите значение выражения: log<sub>${base}</sub> ${base**arg} + ${extra}.`,
-      answer: String(arg + extra),
-      solution: `log<sub>${base}</sub> ${base**arg} = ${arg}, сумма = ${arg + extra}.`,
-    }
+  n7: {
+    title: 'Вычисления и преобразования',
+    steps: [
+      { heading: 'Что это за тема', body: 'Степени, корни, логарифмы. Главное — свойства и аккуратность.' },
+      { heading: 'Формулы', body: '• a<sup>m</sup>·a<sup>n</sup> = a<sup>m+n</sup>; (a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>; a<sup>−n</sup> = 1/a<sup>n</sup>.\n• log<sub>a</sub>(xy) = log<sub>a</sub> x + log<sub>a</sub> y.\n• log<sub>a</sub>(a<sup>n</sup>) = n.\n• √(ab) = √a·√b.' },
+      { heading: 'Пример', body: 'log<sub>2</sub>8 + log<sub>2</sub>4 = 3 + 2 = 5.' },
+      { heading: 'Как не ошибиться', body: '• Проверяйте основание логарифма.\n• При возведении степени в степень показатели умножаются.' },
+      { heading: 'Типичные ошибки', body: '• Складывают показатели при умножении степеней с разными основаниями.\n• Считают, что √(a + b) = √a + √b (неверно).\n• Путают log<sub>a</sub> 1 = 0 и log<sub>a</sub> a = 1.' },
+      { heading: 'Что ещё встречается', body: '• a<sup>0</sup> = 1 при a ≠ 0.\n• log<sub>a</sub>(x/y) = log<sub>a</sub> x − log<sub>a</sub> y.\n• Корень n-й степени: a<sup>1/n</sup> = <sup>n</sup>√a.' },
+    ],
   },
-
-  n8: () => {
-    const type = randInt(1, 3)
-    if (type === 1) {
-      const a = randInt(1, 5), b = randInt(-5, 5), x0 = randInt(-3, 3)
-      const deriv = 2*a*x0 + b
-      return {
-        text: `Найдите значение производной функции f(x) = ${poly(a, b, 0)} в точке x = ${x0}.`,
-        answer: String(deriv),
-        solution: `f'(x) = ${2*a}x ${b>=0?'+ '+b:'− '+(-b)} → ${deriv}.`,
-      }
-    }
-    if (type === 2) {
-      const a = randInt(1, 4), b = randInt(-5, 5)
-      const x = randInt(-3, 3)
-      const kk = 2*a*x + b
-      return {
-        text: `Прямая y = ${kk}x + 7 параллельна касательной к графику функции f(x) = ${poly(a, b, 0)}. Найдите абсциссу точки касания.`,
-        answer: String(x),
-        solution: `f'(x) = ${2*a}x ${b>=0?'+ '+b:'− '+(-b)} = ${kk} → x = ${x}.`,
-      }
-    }
-    const a = randInt(3, 9), x = randInt(1, 4)
-    const res = (a/3)*x**3
-    return {
-      text: `Найдите значение первообразной F(x) = ${frac(a, 3)}x<sup>3</sup> в точке x = ${x}.`,
-      answer: String(res),
-      solution: `F(${x}) = ${frac(a, 3)} · ${x}<sup>3</sup> = ${res}.`,
-    }
+  n8: {
+    title: 'Производная и первообразная',
+    steps: [
+      { heading: 'Что это за тема', body: 'Вычисление производной, её геометрический и физический смысл, касательные.' },
+      { heading: 'Формулы', body: "• (x<sup>n</sup>)' = n·x<sup>n−1</sup>.\n• (sin x)' = cos x; (cos x)' = −sin x.\n• f'(x<sub>0</sub>) — угловой коэффициент касательной.\n• Касательная y = f(x<sub>0</sub>) + f'(x<sub>0</sub>)(x − x<sub>0</sub>)." },
+      { heading: 'Пример', body: "f(x) = 3x<sup>2</sup> + 2x, x = 1 → f'(x) = 6x + 2 → 8." },
+      { heading: 'Как не ошибиться', body: "• Не путайте f и f'.\n• «Параллельна прямой y = kx + b» → f'(x<sub>0</sub>) = k." },
+      { heading: 'Типичные ошибки', body: '• Забывают про знак минус в производной cos x.\n• Приравнивают производную к 1 вместо углового коэффициента.\n• Не находят значение функции в точке касания.' },
+      { heading: 'Что ещё встречается', body: '• Физический смысл: v(t) = s\'(t), a(t) = v\'(t).\n• Первообразная x<sup>n</sup>: <span class="frac"><span class="num">x<sup>n+1</sup></span><span class="den">n+1</span></span> + C.\n• (e<sup>x</sup>)\' = e<sup>x</sup>, (ln x)\' = 1/x.' },
+    ],
   },
-
-  n9: () => {
-    const type = randInt(1, 4)
-    if (type === 1) {
-      const v = randInt(30, 120)
-      const t = pick([0.25, 0.5, 1, 1.5, 2])
-      return {
-        text: `Автомобиль движется со скоростью ${v} км/ч. Какой путь он пройдёт за ${t*60} минут? Ответ дайте в километрах.`,
-        answer: String(v*t),
-        solution: `${t*60} мин = ${t} ч. S = ${v}·${t} = ${v*t}.`,
-      }
-    }
-    if (type === 2) {
-      const p = randInt(100, 1000), d = pick([5,10,15,20,25])
-      return {
-        text: `Товар стоил ${p} рублей. Цену повысили на ${d}%. Сколько стал стоить товар?`,
-        answer: String(p*(1+d/100)),
-        solution: `Новая цена: ${p*(1+d/100)}.`,
-      }
-    }
-    if (type === 3) {
-      const [ss, vv, tt] = pick([[100,50,2],[120,60,2],[150,50,3],[200,80,2.5],[180,60,3]])
-      return {
-        text: `Поезд едет со скоростью ${vv} км/ч. За какое время он проедет ${ss} км? Ответ дайте в часах.`,
-        answer: String(tt),
-        solution: `t = ${frac(ss, vv)} = ${tt} ч.`,
-      }
-    }
-    const salary = pick([20000, 30000, 40000, 50000, 60000])
-    return {
-      text: `Налог на доходы составляет 13% от заработной платы. Зарплата ${salary} рублей. Сколько рублей составит налог?`,
-      answer: String(salary*0.13),
-      solution: `0,13 · ${salary} = ${salary*0.13}.`,
-    }
+  n9: {
+    title: 'Прикладные задачи',
+    steps: [
+      { heading: 'Что это за тема', body: 'Скорость, время, путь, проценты, налоги, цена.' },
+      { heading: 'Формулы', body: '• S = v · t.\n• 1% = 0,01; +p% → умножить на (1 + p/100).\n• Минуты в часы: ÷60.' },
+      { heading: 'Пример', body: '72 км/ч, 30 минут = 0,5 ч → S = 36 км.' },
+      { heading: 'Как не ошибиться', body: '• Проверяйте единицы (км/ч, минуты).\n• Проценты — умножение на дробь.' },
+      { heading: 'Типичные ошибки', body: '• Не переводят минуты в часы.\n• Считают «на 15%» как «умножить на 15».\n• Забывают, что повышение на 15% — это умножение на 1,15, а не на 0,15.' },
+      { heading: 'Что ещё встречается', body: '• Налог 13% = умножение на 0,13.\n• Скидка 20% = умножение на 0,8.\n• Если скорость в м/с, а путь в км — переводите.' },
+    ],
   },
-
-  n10: () => {
-    const type = randInt(1, 3)
-    if (type === 1) {
-      const v1 = randInt(10, 30), v2 = randInt(10, 30), t = randInt(1, 5)
-      return {
-        text: `Два велосипедиста выехали навстречу друг другу из пунктов, расстояние между которыми ${(v1+v2)*t} км, со скоростями ${v1} км/ч и ${v2} км/ч. Через сколько часов они встретятся?`,
-        answer: String(t),
-        solution: `Скорость сближения: ${v1+v2}. Время: ${(v1+v2)*t}/(${v1+v2}) = ${t}.`,
-      }
-    }
-    if (type === 2) {
-      const own = randInt(10, 25), cur = randInt(1, 5), t = randInt(1, 4)
-      return {
-        text: `Катер прошёл ${(own+cur)*t} км по течению реки за ${t} ч. Скорость течения ${cur} км/ч. Найдите собственную скорость катера.`,
-        answer: String(own),
-        solution: `По течению: ${own+cur}. Собственная: ${own+cur}−${cur} = ${own}.`,
-      }
-    }
-    const pairs = [[2,6,1.5],[3,6,2],[4,4,2],[2,2,1],[3,3,1.5]]
-    const [a,b,t] = pick(pairs)
-    return {
-      text: `Один рабочий выполняет работу за ${a} часов, другой — за ${b} часа. За сколько часов они выполнят работу вместе?`,
-      answer: String(t),
-      solution: `Время = ${t} ч.`,
-    }
+  n10: {
+    title: 'Текстовые задачи',
+    steps: [
+      { heading: 'Что это за тема', body: 'Движение, работа, смеси. Составляем уравнение по условию.' },
+      { heading: 'Формулы', body: '• Навстречу: скорость сближения = v<sub>1</sub> + v<sub>2</sub>.\n• По течению: v = собственная + течения.\n• Работа: A = p · t.' },
+      { heading: 'Пример', body: '60 км, скорости 12 и 18 → сближение 30 → время 2 ч.' },
+      { heading: 'Как не ошибиться', body: '• Рисуйте схему.\n• В задачах на реку по течению быстрее.' },
+      { heading: 'Типичные ошибки', body: '• Путают скорость по течению и против.\n• Не складывают производительности при совместной работе.\n• Забывают, что при движении вдогонку скорости вычитаются.' },
+      { heading: 'Что ещё встречается', body: '• Задача на смеси: концентрация = (масса вещества) / (общая масса).\n• Задача на проценты: итог = начальное · (1 ± p/100).\n• Средняя скорость = весь путь / всё время.' },
+    ],
   },
-
-  n11: () => {
-    const type = randInt(1, 2)
-    if (type === 1) {
-      const k = pick([-3, -2, -1, 1, 2, 3])
-      const b = randInt(-5, 5)
-      const x = randInt(-5, 5)
-      const y = k * x + b
-
-      const px = (v) => 150 + v * GRID
-      const py = (v) => 90 - v * GRID
-
-      const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-        ${defsGrid}
-        <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
-        <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
-        <line x1="${px(-6)}" y1="${py(-6*k + b)}" x2="${px(6)}" y2="${py(6*k + b)}" stroke="#6C5CE7" stroke-width="2"/>
-        <circle cx="${px(x)}" cy="${py(y)}" r="3" fill="#FF6B6B"/>
-      </svg>`
-      const bPart = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` − ${-b}`)
-      return {
-        text: `Функция задана формулой y = ${k}x${bPart}. Найдите значение функции при x = ${x}.`,
-        answer: String(y),
-        solution: `y = ${k}·${x}${bPart} = ${y}.`,
-        image,
-        gridSize: GRID,
-      }
-    }
-
-    const a = pick([1, -1, 2, -2])
-    const b = randInt(-5, 5)
-    const c = randInt(-5, 5)
-    const x = randInt(-4, 4)
-    const y = a * x * x + b * x + c
-
-    const pts = []
-    for (let i = -6; i <= 6; i += 0.5) {
-      const yy = a * i * i + b * i + c
-      pts.push(`${150 + i * GRID},${90 - yy * GRID}`)
-    }
-
-    const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-      ${defsGrid}
-      <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
-      <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
-      <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
-      <circle cx="${150 + x * GRID}" cy="${90 - y * GRID}" r="3" fill="#FCC419"/>
-    </svg>`
-    return {
-      text: `Функция задана формулой y = ${poly(a, b, c)}. Найдите значение функции при x = ${x}.`,
-      answer: String(y),
-      solution: `y = ${a}·${x}<sup>2</sup>${b === 0 ? '' : (b > 0 ? ` + ${b}` : ` − ${-b}`)}·${x}${c === 0 ? '' : (c > 0 ? ` + ${c}` : ` − ${-c}`)} = ${y}.`,
-      image,
-      gridSize: GRID,
-    }
+  n11: {
+    title: 'Графики функций',
+    steps: [
+      { heading: 'Что это за тема', body: 'Чтение графика и вычисление значения функции по формуле.' },
+      { heading: 'Формулы', body: '• Линейная: y = kx + b.\n• Парабола: y = ax<sup>2</sup> + bx + c.\n• Гипербола: y = k/x.\n• Показательная: y = a<sup>x</sup>.' },
+      { heading: 'Пример', body: 'y = 2x + 3, x = 4 → y = 11.' },
+      { heading: 'Как не ошибиться', body: '• Подставляйте аккуратно, следите за знаком.\n• Порядок действий: сначала степень, потом умножение.' },
+      { heading: 'Типичные ошибки', body: '• Возводят в квадрат отрицательное число и забывают про знак.\n• Путают коэффициенты k и b в линейной функции.\n• Считают y = ax<sup>2</sup> + bx + c как (ax + b)<sup>2</sup>.' },
+      { heading: 'Что ещё встречается', body: '• Вершина параболы: x = −b/(2a).\n• Если k > 0 — линейная возрастает, если k < 0 — убывает.\n• Гипербола y = k/x не пересекает оси.' },
+    ],
   },
-
-  n12: () => {
-    const a = pick([1, -1, 2, -2])
-    const x0 = randInt(-4, 4)
-    const b = -2 * a * x0
-    const c = randInt(-6, 6)
-    const isMin = a > 0
-
-    const y0 = a * x0 * x0 + b * x0 + c
-
-    let S = 2
-    for (let tryS = 16; tryS >= 2; tryS -= 2) {
-      let ok = true
-      for (let i = -6; i <= 6; i += 1) {
-        const xx = x0 + i
-        const yy = a * xx * xx + b * xx + c
-        if (Math.abs((yy - y0) * tryS) > 60) { ok = false; break }
-      }
-      if (ok) { S = tryS; break }
-    }
-
-    const cx = 150 - x0 * S
-    const cy = 90 + y0 * S
-
-    const px = (x) => cx + x * S
-    const py = (y) => cy - y * S
-
-    const pts = []
-    for (let i = -8; i <= 8; i += 0.25) {
-      const xx = x0 + i
-      const yy = a * xx * xx + b * xx + c
-      pts.push(`${px(xx)},${py(yy)}`)
-    }
-
-    const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-      ${defsGrid}
-      <line x1="0" y1="${cy}" x2="300" y2="${cy}" stroke="#555" stroke-width="1"/>
-      <line x1="${cx}" y1="0" x2="${cx}" y2="180" stroke="#555" stroke-width="1"/>
-      <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
-      <circle cx="${px(x0)}" cy="${py(y0)}" r="3" fill="#FF6B6B" stroke="#fff" stroke-width="1"/>
-      <text x="${px(x0) + 8}" y="${py(y0) + 4}" fill="#FFB3B3" font-size="11">x₀ = ${x0}</text>
-    </svg>`
-    return {
-      text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${poly(a, b, c)}.`,
-      answer: String(x0),
-      solution: `f'(x) = ${2 * a}x ${b >= 0 ? '+ ' + b : '− ' + (-b)} = 0 → x = ${x0}. Это точка ${isMin ? 'минимума' : 'максимума'}.`,
-      image,
-      gridSize: S,
-    }
+  n12: {
+    title: 'Исследование функций',
+    steps: [
+      { heading: 'Что это за тема', body: 'Нахождение максимума, минимума, точек экстремума с помощью производной.' },
+      { heading: 'Формулы', body: "• f'(x) = 0 — критические точки.\n• Знак производной: «−» → «+» — минимум, «+» → «−» — максимум.\n• На отрезке: сравнить значения в критических точках и на концах." },
+      { heading: 'Пример', body: "f(x) = x<sup>2</sup> − 6x + 5 → f'(x) = 2x − 6 = 0 → x = 3 (минимум)." },
+      { heading: 'Как не ошибиться', body: '• Проверяйте концы отрезка.\n• Смотрите, что просят: точку (x) или значение (y).' },
+      { heading: 'Типичные ошибки', body: '• Путают точку минимума (x) и значение функции (y).\n• Забывают проверить знак производной до и после точки.\n• Не сравнивают значения на концах отрезка.' },
+      { heading: 'Что ещё встречается', body: '• Вершина параболы: x = −b/(2a).\n• Если a > 0 — ветви вверх, минимум.\n• Если a < 0 — ветви вниз, максимум.' },
+    ],
   },
-}
-
-export function generateTask(topicId) {
-  const gen = GENERATORS[topicId]
-  if (!gen) return null
-  try {
-    return gen()
-  } catch {
-    return null
-  }
 }
