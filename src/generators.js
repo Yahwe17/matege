@@ -482,7 +482,7 @@ export const GENERATORS = {
       for (let i = -6; i <= 6; i += 1) {
         const xx = x0 + i
         const yy = a * xx * xx + b * xx + c
-        if (Math.abs((yy - y0) * tryS) > 80) { ok = false; break }
+        if (Math.abs((yy - y0) * tryS) > 60) { ok = false; break }
       }
       if (ok) { S = tryS; break }
     }
@@ -505,8 +505,8 @@ export const GENERATORS = {
       <line x1="0" y1="${cy}" x2="300" y2="${cy}" stroke="#555" stroke-width="1"/>
       <line x1="${cx}" y1="0" x2="${cx}" y2="180" stroke="#555" stroke-width="1"/>
       <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
-      <circle cx="${px(x0)}" cy="${py(y0)}" r="6" fill="#FF6B6B" stroke="#fff" stroke-width="1.5"/>
-      <text x="${px(x0) + 10}" y="${py(y0) + 4}" fill="#FFB3B3" font-size="12" font-weight="bold">x₀ = ${x0}</text>
+      <circle cx="${px(x0)}" cy="${py(y0)}" r="7" fill="#FF6B6B" stroke="#fff" stroke-width="2"/>
+      <text x="${px(x0) + 12}" y="${py(y0) + 4}" fill="#FFB3B3" font-size="13" font-weight="bold">x₀ = ${x0}</text>
     </svg>`
     return {
       text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${poly(a, b, c)}.`,
