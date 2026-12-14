@@ -4,9 +4,10 @@ import { TOPICS } from './topics.js'
 import { recordAttempt } from './storage.js'
 
 export default function Trainer({ topicId, onBack }) {
-  const tasks = TASKS.filter((t) => t.topicId === topicId)
+  const baseTasks = TASKS.filter((t) => t.topicId === topicId)
   const topic = TOPICS.find((t) => t.id === topicId)
 
+  const [tasks, setTasks] = useState(baseTasks)
   const [index, setIndex] = useState(0)
   const [value, setValue] = useState('')
   const [checked, setChecked] = useState(false)
@@ -18,10 +19,7 @@ export default function Trainer({ topicId, onBack }) {
     return (
       <div className="min-h-screen bg-[#0F1117] text-white p-6">
         <div className="max-w-2xl mx-auto">
-          <button
-            onClick={onBack}
-            className="text-white/60 hover:text-white mb-6"
-          >
+          <button onClick={onBack} className="text-white/60 hover:text-white mb-6">
             ← Назад
           </button>
           <p className="text-white/60">Для этой темы пока нет заданий.</p>
@@ -48,15 +46,33 @@ export default function Trainer({ topicId, onBack }) {
     setIsCorrect(false)
   }
 
+  function shuffle() {
+    const copy = [...tasks]
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[copy[i], copy[j]] = [copy[j], copy[i]]
+    }
+    setTasks(copy)
+    setIndex(0)
+    setValue('')
+    setChecked(false)
+    setIsCorrect(false)
+  }
+
   return (
     <div className="min-h-screen bg-[#0F1117] text-white p-6">
       <div className="max-w-2xl mx-auto">
-        <button
-          onClick={onBack}
-          className="text-white/60 hover:text-white mb-6 text-sm"
-        >
-          ← Назад к дашборду
-        </button>
+        <div className="flex justify-between items-center mb-6">
+          <button onClick={onBack} className="text-white/60 hover:text-white text-sm">
+            ← Назад к дашборду
+          </button>
+          <button
+            onClick={shuffle}
+            className="text-white/50 hover:text-white text-sm"
+          >
+            🔀 Перемешать
+          </button>
+        </div>
 
         <p className="text-sm text-white/50 mb-2">
           Задание {task.examNumber} · {topic?.name}
