@@ -78,12 +78,7 @@ export default function Mistakes({ onBack }) {
           {task.image && (
             <div
               className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
-              style={{
-                backgroundImage:
-                  'linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)',
-                backgroundSize: `${task.gridSize || 16}px ${task.gridSize || 16}px`,
-                backgroundColor: '#141821',
-              }}
+              style={{ backgroundColor: '#141821' }}
               dangerouslySetInnerHTML={{ __html: task.image }}
             />
           )}
