@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TASKS } from './tasks.js'
 import { TOPICS } from './topics.js'
 import { recordAttempt } from './storage.js'
+import Theory from './Theory.jsx'
 
 export default function Trainer({ topicId, onBack }) {
   const baseTasks = TASKS.filter((t) => t.topicId === topicId)
@@ -12,8 +13,13 @@ export default function Trainer({ topicId, onBack }) {
   const [value, setValue] = useState('')
   const [checked, setChecked] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
+  const [showTheory, setShowTheory] = useState(false)
 
   const task = tasks[index]
+
+  if (showTheory) {
+    return <Theory topicId={topicId} onBack={() => setShowTheory(false)} />
+  }
 
   if (!task) {
     return (
@@ -74,9 +80,17 @@ export default function Trainer({ topicId, onBack }) {
           </button>
         </div>
 
-        <p className="text-sm text-white/50 mb-2">
-          Задание {task.examNumber} · {topic?.name}
-        </p>
+        <div className="flex justify-between items-center mb-2">
+          <p className="text-sm text-white/50">
+            Задание {task.examNumber} · {topic?.name}
+          </p>
+          <button
+            onClick={() => setShowTheory(true)}
+            className="text-sm text-[#A29BFE] hover:text-white"
+          >
+            📘 Объяснить тему
+          </button>
+        </div>
 
         <div className="rounded-2xl bg-white/5 p-6 mb-4">
           <p className="text-lg leading-relaxed">{task.text}</p>
