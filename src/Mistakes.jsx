@@ -4,10 +4,6 @@ import { TOPICS } from './topics.js'
 import { loadProgress, recordAttempt } from './storage.js'
 
 export default function Mistakes({ onBack }) {
-  const [selectedTopic, setSelectedTopic] = useState(null) // null = все темы
-  const [index, setIndex] = useState(0)
-  const [states, setStates] = useState({})
-
   const state = loadProgress()
   const lastAttemptByTask = {}
   for (const a of state.attempts) {
@@ -15,9 +11,21 @@ export default function Mistakes({ onBack }) {
   }
 
   const allMistakes = TASKS.filter((t) => lastAttemptByTask[t.id] === false)
+
+  // тема с ошибками по умолчанию
+  const firstTopicWithMistakes = TOPICS.find((t) =>
+    allMistakes.some((m) => m.topicId === t.id)
+  )
+
+  const [selectedTopic, setSelectedTopic] = useState(
+    firstTopicWithMistakes ? firstTopicWithMistakes.id : null
+  )
+  const [index, setIndex] = useState(0)
+  const [states, setStates] = useState({})
+
   const mistakeTasks = selectedTopic
     ? allMistakes.filter((t) => t.topicId === selectedTopic)
-    : allMistakes
+    : []
 
   const task = mistakeTasks[index]
 
@@ -32,6 +40,63 @@ export default function Mistakes({ onBack }) {
     setIndex(newIndex)
   }
 
+  function countMistakes(topicId) {
+    return allMistakes.filter((m) => m.topicId === topicId).length
+  }
+
+  // верхняя панель тем 1–12 (без «Все»)
+  const topicBar = (
+    <div className="mb-4">
+      <p className="text-xs text-white/40 mb-2">Задание ЕГЭ</p>
+      <div className="flex flex-wrap gap-1">
+        {TOPICS.map((t) => {
+          const cnt = countMistakes(t.id)
+          const active = t.id === selectedTopic
+          return (
+            <button
+              key={t.id}
+              onClick={() => selectTopic(t.id)}
+              title={t.name}
+              disabled={cnt === 0}
+              className={`relative min-w-[34px] h-8 px-2 rounded-lg text-xs font-medium transition ${
+                active
+                  ? 'bg-[#6C5CE7] text-white'
+                  : cnt > 0
+                  ? 'bg-[#FF6B6B]/20 text-[#FFB3B3] hover:bg-[#FF6B6B]/30'
+                  : 'bg-white/5 text-white/30 cursor-not-allowed'
+              }`}
+            >
+              {t.examNumber}
+              {cnt > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#FF6B6B] text-white text-[10px] leading-4 text-center">
+                  {cnt}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  // если вообще нет ошибок
+  if (allMistakes.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex justify-between items-center mb-4">
+            <button onClick={onBack} className="text-white/60 hover:text-white text-sm py-2">
+              ← Назад к дашборду
+            </button>
+          </div>
+          {topicBar}
+          <p className="text-white/60">Ошибок нет — так держать!</p>
+        </div>
+      </div>
+    )
+  }
+
+  // если выбрана тема без ошибок (маловероятно) или пусто
   if (!task) {
     return (
       <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
@@ -41,48 +106,8 @@ export default function Mistakes({ onBack }) {
               ← Назад к дашборду
             </button>
           </div>
-
-          {/* панель тем */}
-          <div className="mb-4">
-            <p className="text-xs text-white/40 mb-2">Задание ЕГЭ</p>
-            <div className="flex flex-wrap gap-1">
-              <button
-                onClick={() => selectTopic(null)}
-                className={`h-8 px-3 rounded-lg text-xs font-medium transition ${
-                  selectedTopic === null
-                    ? 'bg-[#6C5CE7] text-white'
-                    : 'bg-white/5 text-white/60 hover:bg-white/10'
-                }`}
-              >
-                Все
-              </button>
-              {TOPICS.map((t) => {
-                const has = allMistakes.some((m) => m.topicId === t.id)
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => selectTopic(t.id)}
-                    title={t.name}
-                    className={`min-w-[34px] h-8 px-2 rounded-lg text-xs font-medium transition ${
-                      t.id === selectedTopic
-                        ? 'bg-[#6C5CE7] text-white'
-                        : has
-                        ? 'bg-[#FF6B6B]/20 text-[#FFB3B3] hover:bg-[#FF6B6B]/30'
-                        : 'bg-white/5 text-white/40 hover:bg-white/10'
-                    }`}
-                  >
-                    {t.examNumber}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <p className="text-white/60">
-            {selectedTopic
-              ? 'В этой теме ошибок нет — так держать!'
-              : 'Ошибок нет — так держать!'}
-          </p>
+          {topicBar}
+          <p className="text-white/60">В этой теме ошибок нет — так держать!</p>
         </div>
       </div>
     )
@@ -118,47 +143,13 @@ export default function Mistakes({ onBack }) {
           </span>
         </div>
 
-        {/* панель тем */}
-        <div className="mb-4">
-          <p className="text-xs text-white/40 mb-2">Задание ЕГЭ</p>
-          <div className="flex flex-wrap gap-1">
-            <button
-              onClick={() => selectTopic(null)}
-              className={`h-8 px-3 rounded-lg text-xs font-medium transition ${
-                selectedTopic === null
-                  ? 'bg-[#6C5CE7] text-white'
-                  : 'bg-white/5 text-white/60 hover:bg-white/10'
-              }`}
-            >
-              Все
-            </button>
-            {TOPICS.map((t) => {
-              const has = allMistakes.some((m) => m.topicId === t.id)
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => selectTopic(t.id)}
-                  title={t.name}
-                  className={`min-w-[34px] h-8 px-2 rounded-lg text-xs font-medium transition ${
-                    t.id === selectedTopic
-                      ? 'bg-[#6C5CE7] text-white'
-                      : has
-                      ? 'bg-[#FF6B6B]/20 text-[#FFB3B3] hover:bg-[#FF6B6B]/30'
-                      : 'bg-white/5 text-white/40 hover:bg-white/10'
-                  }`}
-                >
-                  {t.examNumber}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        {topicBar}
 
         <p className="text-sm text-white/50 mb-2">
           Задание {task.examNumber} · {topic?.name}
         </p>
 
-        {/* панель номеров заданий */}
+        {/* нижняя панель: конкретные ошибочные задания выбранной темы */}
         <div className="flex flex-wrap gap-1 mb-3">
           {mistakeTasks.map((m, i) => {
             const st = states[m.id]
@@ -175,6 +166,7 @@ export default function Mistakes({ onBack }) {
                       : 'bg-[#FF6B6B]/25 text-[#FF6B6B]'
                     : 'bg-white/5 text-white/60 hover:bg-white/10'
                 }`}
+                title={`Задание ${m.examNumber}`}
               >
                 {i + 1}
               </button>
@@ -245,7 +237,6 @@ export default function Mistakes({ onBack }) {
           </div>
         )}
 
-        {/* навигация */}
         <div className="flex gap-3 mt-4">
           <button
             onClick={() => go(index - 1)}
