@@ -80,6 +80,12 @@ export default function Trainer({ topicId, onBack }) {
 
         <div className="rounded-2xl bg-white/5 p-6 mb-4">
           <p className="text-lg leading-relaxed">{task.text}</p>
+          {task.image && (
+            <div
+              className="mt-4 flex justify-center"
+              dangerouslySetInnerHTML={{ __html: task.image }}
+            />
+          )}
         </div>
 
         <div className="mb-4">
