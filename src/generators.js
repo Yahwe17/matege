@@ -14,6 +14,12 @@ function snap(v) {
 }
 const defsGrid = `<defs><pattern id="grid" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><path d="M ${GRID} 0 L 0 0 0 ${GRID}" fill="none" stroke="#2a2f3a" stroke-width="1"/></pattern></defs><rect width="300" height="180" fill="url(#grid)"/>`
 
+function poly(a, b, c) {
+  const bPart = b === 0 ? '' : (b > 0 ? ` + ${b}x` : ` − ${-b}x`)
+  const cPart = c === 0 ? '' : (c > 0 ? ` + ${c}` : ` − ${-c}`)
+  return `${a}x<sup>2</sup>${bPart}${cPart}`
+}
+
 export const GENERATORS = {
   n1: () => {
     const type = randInt(1, 3)
@@ -319,7 +325,7 @@ export const GENERATORS = {
       const a = randInt(1, 5), b = randInt(-5, 5), x0 = randInt(-3, 3)
       const deriv = 2*a*x0 + b
       return {
-        text: `Найдите значение производной функции f(x) = ${a}x<sup>2</sup> ${b>=0?'+ '+b:'− '+(-b)}x в точке x = ${x0}.`,
+        text: `Найдите значение производной функции f(x) = ${poly(a, b, 0)} в точке x = ${x0}.`,
         answer: String(deriv),
         solution: `f'(x) = ${2*a}x ${b>=0?'+ '+b:'− '+(-b)} → ${deriv}.`,
       }
@@ -329,7 +335,7 @@ export const GENERATORS = {
       const x = randInt(-3, 3)
       const kk = 2*a*x + b
       return {
-        text: `Прямая y = ${kk}x + 7 параллельна касательной к графику функции f(x) = ${a}x<sup>2</sup> ${b>=0?'+ '+b:'− '+(-b)}x. Найдите абсциссу точки касания.`,
+        text: `Прямая y = ${kk}x + 7 параллельна касательной к графику функции f(x) = ${poly(a, b, 0)}. Найдите абсциссу точки касания.`,
         answer: String(x),
         solution: `f'(x) = ${2*a}x ${b>=0?'+ '+b:'− '+(-b)} = ${kk} → x = ${x}.`,
       }
@@ -423,10 +429,11 @@ export const GENERATORS = {
         <line x1="${px(-6)}" y1="${py(-6*k + b)}" x2="${px(6)}" y2="${py(6*k + b)}" stroke="#6C5CE7" stroke-width="2"/>
         <circle cx="${px(x)}" cy="${py(y)}" r="3" fill="#FF6B6B"/>
       </svg>`
+      const bPart = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` − ${-b}`)
       return {
-        text: `Функция задана формулой y = ${k}x ${b >= 0 ? '+ ' + b : '− ' + (-b)}. Найдите значение функции при x = ${x}.`,
+        text: `Функция задана формулой y = ${k}x${bPart}. Найдите значение функции при x = ${x}.`,
         answer: String(y),
-        solution: `y = ${k}·${x} ${b >= 0 ? '+ ' + b : '− ' + (-b)} = ${y}.`,
+        solution: `y = ${k}·${x}${bPart} = ${y}.`,
         image,
         gridSize: GRID,
       }
@@ -452,27 +459,24 @@ export const GENERATORS = {
       <circle cx="${150 + x * GRID}" cy="${90 - y * GRID}" r="3" fill="#FCC419"/>
     </svg>`
     return {
-      text: `Функция задана формулой y = ${a}x<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}x ${c >= 0 ? '+ ' + c : '− ' + (-c)}. Найдите значение функции при x = ${x}.`,
+      text: `Функция задана формулой y = ${poly(a, b, c)}. Найдите значение функции при x = ${x}.`,
       answer: String(y),
-      solution: `y = ${a}·${x}<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}·${x} ${c >= 0 ? '+ ' + c : '− ' + (-c)} = ${y}.`,
+      solution: `y = ${a}·${x}<sup>2</sup>${b === 0 ? '' : (b > 0 ? ` + ${b}` : ` − ${-b}`)}·${x}${c === 0 ? '' : (c > 0 ? ` + ${c}` : ` − ${-c}`)} = ${y}.`,
       image,
       gridSize: GRID,
     }
   },
 
-   n12: () => {
+  n12: () => {
     const a = pick([1, -1, 2, -2])
     const x0 = randInt(-4, 4)
     const b = -2 * a * x0
     const c = randInt(-6, 6)
     const isMin = a > 0
 
-    // центр кадра: вершина параболы
     const cx = 150
     const cy = 90
 
-    // подбираем масштаб так, чтобы вершина и хотя бы ±3 единицы по x
-    // помещались в кадр по вертикали
     let S = 16
     for (let tryS = 16; tryS >= 4; tryS -= 4) {
       const half = 150 / tryS
@@ -503,7 +507,7 @@ export const GENERATORS = {
       <text x="${cx + 8}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
     </svg>`
     return {
-      text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${a}x<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}x ${c >= 0 ? '+ ' + c : '− ' + (-c)}.`,
+      text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${poly(a, b, c)}.`,
       answer: String(x0),
       solution: `f'(x) = ${2 * a}x ${b >= 0 ? '+ ' + b : '− ' + (-b)} = 0 → x = ${x0}. Это точка ${isMin ? 'минимума' : 'максимума'}.`,
       image,
