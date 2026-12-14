@@ -39,7 +39,6 @@ export default function App() {
   const solvedCount = solvedIds.size
   const totalTasks = TASKS.length
 
-  // количество заданий с ошибкой (по последней попытке)
   const lastAttemptByTask = {}
   for (const a of state.attempts) {
     lastAttemptByTask[a.taskId] = a.correct
@@ -109,22 +108,22 @@ export default function App() {
   })
 
   return (
-    <div className="min-h-screen bg-[#0F1117] text-white p-6">
+    <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
       <div className="max-w-3xl mx-auto">
-        <header className="flex justify-between items-start mb-10 gap-4">
+        <header className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-8 sm:mb-10">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">МатЕГЭ</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">МатЕГЭ</h1>
             <span className="text-sm text-white/50">профиль · 2026</span>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-semibold tabular-nums">{timeStr}</p>
+          <div className="sm:text-right">
+            <p className="text-xl sm:text-2xl font-semibold tabular-nums">{timeStr}</p>
             <p className="text-xs text-white/40 capitalize">{dateStr}</p>
           </div>
         </header>
 
         {/* Дата экзамена */}
-        <div className="mb-6 rounded-2xl bg-white/5 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
+        <div className="mb-4 sm:mb-6 rounded-2xl bg-white/5 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="w-full sm:w-auto">
             <p className="text-sm text-white/50 mb-1">Дата экзамена</p>
             <input
               type="date"
@@ -133,19 +132,19 @@ export default function App() {
                 setExamDate(e.target.value)
                 window.location.reload()
               }}
-              className="bg-transparent border border-white/20 rounded-lg px-3 py-2 text-white"
+              className="bg-transparent border border-white/20 rounded-lg px-3 py-2 text-white w-full sm:w-auto"
             />
           </div>
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="text-sm text-white/50 mb-1">До экзамена</p>
-            <p className="text-3xl font-bold">
+            <p className="text-2xl sm:text-3xl font-bold">
               {days === null ? '—' : `${days} дн.`}
             </p>
           </div>
         </div>
 
         {/* Пробный экзамен */}
-        <div className="mb-4 rounded-2xl bg-white/5 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-4 rounded-2xl bg-white/5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="text-sm text-white/50 mb-1">Пробный экзамен</p>
             <p className="text-white/70 text-sm">
@@ -162,14 +161,14 @@ export default function App() {
           </div>
           <button
             onClick={() => setShowExam(true)}
-            className="bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2 rounded-lg text-sm font-medium"
+            className="w-full sm:w-auto bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2.5 rounded-lg text-sm font-medium"
           >
             Начать экзамен →
           </button>
         </div>
 
         {/* Работа над ошибками */}
-        <div className="mb-6 rounded-2xl bg-[#FF6B6B]/10 border border-[#FF6B6B]/30 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-4 sm:mb-6 rounded-2xl bg-[#FF6B6B]/10 border border-[#FF6B6B]/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="text-sm text-[#FFB3B3] mb-1">Работа над ошибками</p>
             <p className="text-white/70 text-sm">
@@ -181,7 +180,7 @@ export default function App() {
           <button
             onClick={() => setShowMistakes(true)}
             disabled={mistakeCount === 0}
-            className="bg-[#FF6B6B] hover:bg-[#FF7F7F] disabled:opacity-30 disabled:cursor-not-allowed transition px-4 py-2 rounded-lg text-sm font-medium"
+            className="w-full sm:w-auto bg-[#FF6B6B] hover:bg-[#FF7F7F] disabled:opacity-30 disabled:cursor-not-allowed transition px-4 py-2.5 rounded-lg text-sm font-medium"
           >
             Прорешать →
           </button>
@@ -189,7 +188,7 @@ export default function App() {
 
         {/* История сдач */}
         {examResults.length > 0 && (
-          <div className="mb-6 rounded-2xl bg-white/5 p-5">
+          <div className="mb-4 sm:mb-6 rounded-2xl bg-white/5 p-4 sm:p-5">
             <p className="text-sm text-white/50 mb-3">История сдач экзамена</p>
             <div className="space-y-2">
               {examResults.slice(0, 5).map((r, i) => {
@@ -231,15 +230,15 @@ export default function App() {
 
         {/* Готовность + слабая тема */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-          <div className="rounded-2xl bg-white/5 p-5">
+          <div className="rounded-2xl bg-white/5 p-4 sm:p-5">
             <p className="text-sm text-white/50 mb-1">Готовность</p>
-            <p className="text-4xl font-bold">{overall}%</p>
+            <p className="text-3xl sm:text-4xl font-bold">{overall}%</p>
             <p className="text-xs text-white/40 mt-2">
               решено заданий: {solvedCount} из {totalTasks}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#6C5CE7]/15 border border-[#6C5CE7]/40 p-5">
+          <div className="rounded-2xl bg-[#6C5CE7]/15 border border-[#6C5CE7]/40 p-4 sm:p-5">
             <p className="text-sm text-[#A29BFE] mb-1">Слабая тема</p>
             {hasAttempts && weak ? (
               <>
@@ -249,7 +248,7 @@ export default function App() {
                 <p className="text-white/70 text-sm mb-3">{weak.name}</p>
                 <button
                   onClick={() => setActiveTopic(weak.id)}
-                  className="bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2 rounded-lg text-sm font-medium"
+                  className="w-full sm:w-auto bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2 rounded-lg text-sm font-medium"
                 >
                   Тренировать →
                 </button>
@@ -264,7 +263,7 @@ export default function App() {
 
         {/* Прогресс по темам */}
         <div>
-          <div className="flex justify-between text-sm text-white/50 mb-3">
+          <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm text-white/50 mb-3">
             <span>Прогресс по темам · нажмите на тему, чтобы решать</span>
             <span>серия: {state.streakDays} дн.</span>
           </div>
@@ -275,9 +274,9 @@ export default function App() {
                 <button
                   key={t.id}
                   onClick={() => setActiveTopic(t.id)}
-                  className="w-full flex items-center gap-3 py-1.5 rounded-lg hover:bg-white/5 transition text-left"
+                  className="w-full flex items-center gap-2 sm:gap-3 py-2 rounded-lg hover:bg-white/5 transition text-left"
                 >
-                  <span className="w-8 text-right text-white/40 text-sm">
+                  <span className="w-7 sm:w-8 text-right text-white/40 text-sm">
                     {t.examNumber}
                   </span>
                   <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
@@ -295,10 +294,10 @@ export default function App() {
           </div>
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="mt-8 text-center pb-6">
           <button
             onClick={() => setShowDiag(true)}
-            className="text-sm text-white/50 hover:text-white underline underline-offset-4"
+            className="text-sm text-white/50 hover:text-white underline underline-offset-4 py-2"
           >
             Пройти диагностику заново
           </button>
