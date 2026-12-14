@@ -146,6 +146,48 @@ export default function App() {
           </button>
         </div>
 
+        {/* История сдач */}
+        {examResults.length > 0 && (
+          <div className="mb-6 rounded-2xl bg-white/5 p-5">
+            <p className="text-sm text-white/50 mb-3">История сдач экзамена</p>
+            <div className="space-y-2">
+              {examResults.slice(0, 5).map((r, i) => {
+                const d = new Date(r.date)
+                const dateLabel = d.toLocaleDateString('ru-RU', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                })
+                const timeLabel = d.toLocaleTimeString('ru-RU', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })
+                return (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between text-sm"
+                  >
+                    <span className="text-white/60">
+                      {dateLabel} · {timeLabel}
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        r.correct / r.total >= 0.7
+                          ? 'text-[#51CF66]'
+                          : r.correct / r.total >= 0.4
+                          ? 'text-[#FCC419]'
+                          : 'text-[#FF6B6B]'
+                      }`}
+                    >
+                      {r.correct} / {r.total}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Готовность + слабая тема */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div className="rounded-2xl bg-white/5 p-5">
