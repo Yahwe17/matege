@@ -12,6 +12,7 @@ const GRID = 16
 function snap(v) {
   return Math.round(v / GRID) * GRID
 }
+const defsGrid = `<defs><pattern id="grid" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><path d="M ${GRID} 0 L 0 0 0 ${GRID}" fill="none" stroke="#2a2f3a" stroke-width="1"/></pattern></defs><rect width="300" height="180" fill="url(#grid)"/>`
 
 export const GENERATORS = {
   n1: () => {
@@ -24,6 +25,7 @@ export const GENERATORS = {
       const sb = snap((b / max) * 128)
       const x0 = snap(64), y0 = snap(160)
       const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+        ${defsGrid}
         <polygon points="${x0},${y0} ${x0},${y0-sa} ${x0+sb},${y0}" fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
         <rect x="${x0}" y="${y0-16}" width="16" height="16" fill="none" stroke="#999" stroke-width="1"/>
         <text x="${x0-16}" y="${y0-sa-6}" fill="#aaa" font-size="13">A</text>
@@ -46,6 +48,7 @@ export const GENERATORS = {
       const side = snap((even / 12) * 96)
       const h = snap(side * Math.sqrt(3) / 2)
       const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+        ${defsGrid}
         <polygon points="${snap(150)},${snap(128 - h)} ${snap(150 - side/2)},128 ${snap(150 + side/2)},128" fill="none" stroke="#6C5CE7" stroke-width="2.5"/>
         <text x="150" y="112" fill="#fff" font-size="12" text-anchor="middle">${even}</text>
         <text x="150" y="148" fill="#aaa" font-size="12" text-anchor="middle">равносторонний</text>
@@ -60,6 +63,7 @@ export const GENERATORS = {
     const r = randInt(2, 12)
     const R = snap(48 + r * 2)
     const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      ${defsGrid}
       <circle cx="150" cy="90" r="${R}" fill="none" stroke="#6C5CE7" stroke-width="2"/>
       <line x1="150" y1="90" x2="${150 + R}" y2="90" stroke="#777" stroke-dasharray="4 4" stroke-width="1"/>
       <circle cx="150" cy="90" r="3" fill="#aaa"/>
@@ -82,8 +86,7 @@ export const GENERATORS = {
       const px = (x) => 150 + x * GRID
       const py = (y) => 90 - y * GRID
       const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-        <defs><pattern id="g" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><path d="M ${GRID} 0 L 0 0 0 ${GRID}" fill="none" stroke="#2a2f3a" stroke-width="1"/></pattern></defs>
-        <rect width="300" height="180" fill="url(#g)"/>
+        ${defsGrid}
         <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
         <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
         <line x1="150" y1="90" x2="${px(ax)}" y2="${py(ay)}" stroke="#6C5CE7" stroke-width="2"/>
@@ -104,8 +107,7 @@ export const GENERATORS = {
       const px = 150 + x * GRID
       const py = 90 - y * GRID
       const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-        <defs><pattern id="g" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><path d="M ${GRID} 0 L 0 0 0 ${GRID}" fill="none" stroke="#2a2f3a" stroke-width="1"/></pattern></defs>
-        <rect width="300" height="180" fill="url(#g)"/>
+        ${defsGrid}
         <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
         <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
         <line x1="150" y1="90" x2="${px}" y2="${py}" stroke="#6C5CE7" stroke-width="2"/>
@@ -125,8 +127,7 @@ export const GENERATORS = {
     const px = (x) => 150 + x * GRID
     const py = (y) => 90 - y * GRID
     const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
-      <defs><pattern id="g" width="${GRID}" height="${GRID}" patternUnits="userSpaceOnUse"><path d="M ${GRID} 0 L 0 0 0 ${GRID}" fill="none" stroke="#2a2f3a" stroke-width="1"/></pattern></defs>
-      <rect width="300" height="180" fill="url(#g)"/>
+      ${defsGrid}
       <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
       <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
       <line x1="${px(x1)}" y1="${py(y1)}" x2="${px(x2)}" y2="${py(y2)}" stroke="#6C5CE7" stroke-width="2"/>
@@ -416,6 +417,7 @@ export const GENERATORS = {
       const py = (v) => 90 - v * GRID
 
       const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+        ${defsGrid}
         <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
         <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
         <line x1="${px(-6)}" y1="${py(-6*k + b)}" x2="${px(6)}" y2="${py(6*k + b)}" stroke="#6C5CE7" stroke-width="2"/>
@@ -443,6 +445,7 @@ export const GENERATORS = {
     }
 
     const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      ${defsGrid}
       <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
       <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
       <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
@@ -471,6 +474,7 @@ export const GENERATORS = {
     }
 
     const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      ${defsGrid}
       <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
       <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
       <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
