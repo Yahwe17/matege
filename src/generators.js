@@ -9,8 +9,6 @@ function frac(num, den) {
 }
 
 const GRID = 16
-
-// округление к шагу сетки
 function snap(v) {
   return Math.round(v / GRID) * GRID
 }
@@ -19,7 +17,6 @@ export const GENERATORS = {
   n1: () => {
     const type = randInt(1, 3)
     if (type === 1) {
-      // прямоугольный треугольник, катеты кратны 16
       const triples = [[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25]]
       const [a,b,c] = pick(triples)
       const max = Math.max(a,b,c)
