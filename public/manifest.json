@@ -1,0 +1,16 @@
+{
+  "name": "МатЕГЭ — подготовка к ЕГЭ по математике",
+  "short_name": "МатЕГЭ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F1117",
+  "theme_color": "#6C5CE7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
