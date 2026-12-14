@@ -23,9 +23,9 @@ export default function Trainer({ topicId, onBack }) {
 
   if (!task) {
     return (
-      <div className="min-h-screen bg-[#0F1117] text-white p-6">
+      <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
         <div className="max-w-2xl mx-auto">
-          <button onClick={onBack} className="text-white/60 hover:text-white mb-6">
+          <button onClick={onBack} className="text-white/60 hover:text-white mb-6 py-2">
             ← Назад
           </button>
           <p className="text-white/60">Для этой темы пока нет заданий.</p>
@@ -66,37 +66,37 @@ export default function Trainer({ topicId, onBack }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0F1117] text-white p-6">
+    <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
       <div className="max-w-2xl mx-auto">
         <div className="flex justify-between items-center mb-6">
-          <button onClick={onBack} className="text-white/60 hover:text-white text-sm">
+          <button onClick={onBack} className="text-white/60 hover:text-white text-sm py-2">
             ← Назад к дашборду
           </button>
           <button
             onClick={shuffle}
-            className="text-white/50 hover:text-white text-sm"
+            className="text-white/50 hover:text-white text-sm py-2"
           >
             🔀 Перемешать
           </button>
         </div>
 
-        <div className="flex justify-between items-center mb-2">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-3">
           <p className="text-sm text-white/50">
             Задание {task.examNumber} · {topic?.name}
           </p>
           <button
             onClick={() => setShowTheory(true)}
-            className="text-sm text-[#A29BFE] hover:text-white"
+            className="text-sm text-[#A29BFE] hover:text-white text-left sm:text-right py-1"
           >
             📘 Объяснить тему
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white/5 p-6 mb-4">
-          <p className="text-lg leading-relaxed">{task.text}</p>
+        <div className="rounded-2xl bg-white/5 p-4 sm:p-6 mb-4">
+          <p className="text-base sm:text-lg leading-relaxed">{task.text}</p>
           {task.image && (
             <div
-              className="mt-4 flex justify-center rounded-xl p-3"
+              className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
               style={{
                 backgroundImage:
                   'linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)',
@@ -111,11 +111,12 @@ export default function Trainer({ topicId, onBack }) {
         <div className="mb-4">
           <input
             type="text"
+            inputMode="decimal"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             disabled={checked}
             placeholder="Введите ответ"
-            className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-white outline-none focus:border-[#6C5CE7] disabled:opacity-60"
+            className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-base text-white outline-none focus:border-[#6C5CE7] disabled:opacity-60"
           />
         </div>
 
@@ -123,7 +124,7 @@ export default function Trainer({ topicId, onBack }) {
           <button
             onClick={check}
             disabled={!value.trim()}
-            className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] disabled:opacity-40 disabled:cursor-not-allowed transition px-6 py-3 rounded-xl font-medium"
+            className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] disabled:opacity-40 disabled:cursor-not-allowed transition px-6 py-3.5 rounded-xl font-medium text-base"
           >
             Проверить
           </button>
@@ -155,7 +156,7 @@ export default function Trainer({ topicId, onBack }) {
 
             <button
               onClick={next}
-              className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3 rounded-xl font-medium"
+              className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3.5 rounded-xl font-medium text-base"
             >
               Следующее задание →
             </button>
