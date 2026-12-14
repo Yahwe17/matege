@@ -474,9 +474,10 @@ export const GENERATORS = {
       if (yy > maxY) maxY = yy
     }
 
-    let S = GRID
-    const rangeY = maxY - minY
-    while (rangeY * S > 160 && S < 48) S += GRID
+    const rangeY = Math.max(1, maxY - minY)
+    let S = Math.max(1, Math.floor(160 / rangeY))
+    S = Math.max(4, Math.floor(S / GRID) * GRID)
+    if (S === 0) S = 4
 
     const cx = 150 - x0 * S
     const cy = 90
