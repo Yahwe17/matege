@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { TOPICS } from './topics.js'
 import {
   loadProgress,
@@ -9,15 +9,39 @@ import {
   setExamDate,
 } from './storage.js'
 import Trainer from './Trainer.jsx'
+import Diagnostic from './Diagnostic.jsx'
 
 export default function App() {
   const [activeTopic, setActiveTopic] = useState(null)
+  const [now, setNow] = useState(new Date())
+  const [showDiag, setShowDiag] = useState(false)
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
 
   const state = loadProgress()
   const overall = overallMastery()
   const weak = weakTopic()
   const days = daysUntilExam(state.examDate)
   const hasAttempts = state.attempts.length > 0
+
+  // при первом заходе (нет попыток) — сразу диагностика
+  useEffect(() => {
+    if (!hasAttempts) setShowDiag(true)
+  }, [hasAttempts])
+
+  if (showDiag) {
+    return (
+      <Diagnostic
+        onFinish={() => {
+          setShowDiag(false)
+          window.location.reload()
+        }}
+      />
+    )
+  }
 
   if (activeTopic) {
     return (
@@ -31,12 +55,29 @@ export default function App() {
     )
   }
 
+  const timeStr = now.toLocaleTimeString('ru-RU', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+  const dateStr = now.toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  })
+
   return (
     <div className="min-h-screen bg-[#0F1117] text-white p-6">
       <div className="max-w-3xl mx-auto">
-        <header className="flex justify-between items-center mb-10">
-          <h1 className="text-3xl font-bold tracking-tight">МатЕГЭ</h1>
-          <span className="text-sm text-white/50">профиль · 2026</span>
+        <header className="flex justify-between items-start mb-10 gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">МатЕГЭ</h1>
+            <span className="text-sm text-white/50">профиль · 2026</span>
+          </div>
+          <div className="text-right">
+            <p className="text-2xl font-semibold tabular-nums">{timeStr}</p>
+            <p className="text-xs text-white/40 capitalize">{dateStr}</p>
+          </div>
         </header>
 
         {/* Дата экзамена */}
@@ -122,6 +163,15 @@ export default function App() {
               )
             })}
           </div>
+        </div>
+
+        <div className="mt-8 text-center">
+          <button
+            onClick={() => setShowDiag(true)}
+            className="text-sm text-white/50 hover:text-white underline underline-offset-4"
+          >
+            Пройти диагностику заново
+          </button>
         </div>
       </div>
     </div>
