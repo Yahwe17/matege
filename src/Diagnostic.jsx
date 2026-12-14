@@ -3,7 +3,7 @@ import { TASKS } from './tasks.js'
 import { TOPICS } from './topics.js'
 import { recordAttempt } from './storage.js'
 
-const DIAG_TOPIC_IDS = ['t1', 't2', 't3', 't4', 't5']
+const DIAG_TOPIC_IDS = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6']
 const DIAG_TASKS = DIAG_TOPIC_IDS.map(
   (tid) => TASKS.find((t) => t.topicId === tid)
 ).filter(Boolean)
