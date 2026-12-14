@@ -3,7 +3,6 @@ import { TASKS } from './tasks.js'
 import { TOPICS } from './topics.js'
 import { recordAttempt, saveExamResult } from './storage.js'
 
-// по одному заданию из каждой темы
 function buildExam() {
   return TOPICS.map((topic) => {
     const task = TASKS.find((t) => t.topicId === topic.id)
@@ -16,7 +15,7 @@ export default function Exam({ onBack }) {
   const [index, setIndex] = useState(0)
   const [value, setValue] = useState('')
   const [answers, setAnswers] = useState({})
-  const [timeLeft, setTimeLeft] = useState(235 * 60) // 3 ч 55 мин
+  const [timeLeft, setTimeLeft] = useState(235 * 60)
   const [finished, setFinished] = useState(false)
   const [warnEmpty, setWarnEmpty] = useState(false)
 
@@ -42,7 +41,6 @@ export default function Exam({ onBack }) {
   }
 
   function goTo(newIndex) {
-    // сохраняем текущий ответ перед переходом
     setAnswers((prev) => ({ ...prev, [task.id]: value }))
     setIndex(newIndex)
     setValue(answers[tasks[newIndex]?.id] || '')
@@ -84,15 +82,15 @@ export default function Exam({ onBack }) {
 
   if (finished) {
     return (
-      <div className="min-h-screen bg-[#0F1117] text-white p-6">
+      <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
         <div className="max-w-2xl mx-auto">
-          <h2 className="text-3xl font-bold mb-4">Экзамен завершён</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-4">Экзамен завершён</h2>
           <p className="text-white/60 mb-6">
             Твои ответы записаны. Дашборд обновится при возврате.
           </p>
           <button
             onClick={onBack}
-            className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3 rounded-xl font-medium"
+            className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3.5 rounded-xl font-medium text-base"
           >
             ← На дашборд
           </button>
@@ -106,13 +104,13 @@ export default function Exam({ onBack }) {
   const timeWarn = timeLeft < 300
 
   return (
-    <div className="min-h-screen bg-[#0F1117] text-white p-6">
+    <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
       <div className="max-w-2xl mx-auto">
         <div className="flex justify-between items-center mb-6">
-          <button onClick={finish} className="text-white/60 hover:text-white text-sm">
+          <button onClick={finish} className="text-white/60 hover:text-white text-sm py-2">
             Завершить экзамен
           </button>
-          <div className={`font-mono text-xl font-semibold ${timeWarn ? 'text-[#FF6B6B]' : ''}`}>
+          <div className={`font-mono text-lg sm:text-xl font-semibold ${timeWarn ? 'text-[#FF6B6B]' : ''}`}>
             {mm}:{ss}
           </div>
         </div>
@@ -128,11 +126,11 @@ export default function Exam({ onBack }) {
           Задание {index + 1} из {tasks.length} · ЕГЭ №{task.examNumber}
         </p>
 
-        <div className="rounded-2xl bg-white/5 p-6 mb-4">
-          <p className="text-lg leading-relaxed">{task.text}</p>
+        <div className="rounded-2xl bg-white/5 p-4 sm:p-6 mb-4">
+          <p className="text-base sm:text-lg leading-relaxed">{task.text}</p>
           {task.image && (
             <div
-              className="mt-4 flex justify-center rounded-xl p-3"
+              className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
               style={{
                 backgroundImage:
                   'linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)',
@@ -146,13 +144,14 @@ export default function Exam({ onBack }) {
 
         <input
           type="text"
+          inputMode="decimal"
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
             if (warnEmpty) setWarnEmpty(false)
           }}
           placeholder="Введите ответ"
-          className={`w-full rounded-xl bg-white/5 border px-4 py-3 text-white outline-none mb-2 ${
+          className={`w-full rounded-xl bg-white/5 border px-4 py-3 text-base text-white outline-none mb-2 ${
             warnEmpty ? 'border-[#FF6B6B]' : 'border-white/20 focus:border-[#6C5CE7]'
           }`}
         />
@@ -165,17 +164,17 @@ export default function Exam({ onBack }) {
 
         {!warnEmpty && <div className="mb-4" />}
 
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={handlePrev}
             disabled={index === 0}
-            className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-sm"
+            className="w-full sm:w-auto px-4 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition text-sm"
           >
             ← Назад
           </button>
           <button
             onClick={handleNext}
-            className="flex-1 bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3 rounded-xl font-medium"
+            className="flex-1 bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3.5 rounded-xl font-medium text-base"
           >
             {index + 1 < tasks.length ? 'Сохранить и дальше →' : 'Завершить и проверить'}
           </button>
