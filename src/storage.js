@@ -1,0 +1,80 @@
+import { TASKS } from './tasks.js'
+import { TOPICS } from './topics.js'
+
+const KEY = 'matege_progress_v1'
+
+const defaultState = {
+  attempts: [],
+  streakDays: 0,
+  lastActive: '',
+  examDate: '',
+}
+
+export function loadProgress() {
+  try {
+    const raw = localStorage.getItem(KEY)
+    return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState }
+  } catch {
+    return { ...defaultState }
+  }
+}
+
+export function saveProgress(state) {
+  localStorage.setItem(KEY, JSON.stringify(state))
+}
+
+export function recordAttempt(taskId, correct) {
+  const s = loadProgress()
+  const today = new Date().toISOString().slice(0, 10)
+
+  s.attempts.push({ taskId, correct, at: Date.now() })
+
+  if (s.lastActive !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
+    s.streakDays = s.lastActive === yesterday ? s.streakDays + 1 : 1
+    s.lastActive = today
+  }
+
+  saveProgress(s)
+  return s
+}
+
+export function setExamDate(date) {
+  const s = loadProgress()
+  s.examDate = date
+  saveProgress(s)
+  return s
+}
+
+export function daysUntilExam(examDate) {
+  if (!examDate) return null
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const exam = new Date(examDate)
+  exam.setHours(0, 0, 0, 0)
+  const diff = Math.ceil((exam - today) / 86400000)
+  return diff >= 0 ? diff : 0
+}
+
+export function topicMastery(topicId) {
+  const s = loadProgress()
+  const ids = TASKS.filter(t => t.topicId === topicId).map(t => t.id)
+  const relevant = s.attempts.filter(a => ids.includes(a.taskId))
+  if (!relevant.length) return 0
+  const correct = relevant.filter(a => a.correct).length
+  return Math.round((correct / relevant.length) * 100)
+}
+
+export function overallMastery() {
+  const total = TOPICS.reduce((sum, t) => sum + topicMastery(t.id), 0)
+  return Math.round(total / TOPICS.length)
+}
+
+export function weakTopic() {
+  const withData = TOPICS
+    .map(t => ({ topic: t, pct: topicMastery(t.id) }))
+    .filter(x => x.pct < 100)
+  if (!withData.length) return null
+  withData.sort((a, b) => a.pct - b.pct)
+  return withData[0].topic
+}
