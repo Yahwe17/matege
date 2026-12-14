@@ -74,7 +74,10 @@ export default function Diagnostic({ onFinish }) {
         </p>
 
         <div className="rounded-2xl bg-white/5 p-4 sm:p-6 mb-4">
-          <p className="text-base sm:text-lg leading-relaxed">{task.text}</p>
+          <p
+            className="text-base sm:text-lg leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: task.text }}
+          />
           {task.image && (
             <div
               className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
