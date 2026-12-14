@@ -3,8 +3,8 @@ import { TOPICS } from './topics.js'
 import { TASKS } from './tasks.js'
 import {
   loadProgress,
-  topicMastery,
-  overallMastery,
+  topicStats,
+  overallStats,
   weakTopic,
   daysUntilExam,
   setExamDate,
@@ -14,6 +14,18 @@ import Trainer from './Trainer.jsx'
 import Diagnostic from './Diagnostic.jsx'
 import Exam from './Exam.jsx'
 import Mistakes from './Mistakes.jsx'
+
+function wrColor(pct) {
+  if (pct >= 80) return 'text-[#51CF66]'
+  if (pct >= 60) return 'text-[#FCC419]'
+  return 'text-[#FF6B6B]'
+}
+
+function wrBarColor(pct) {
+  if (pct >= 80) return 'bg-[#51CF66]'
+  if (pct >= 60) return 'bg-[#FCC419]'
+  return 'bg-[#FF6B6B]'
+}
 
 export default function App() {
   const [activeTopic, setActiveTopic] = useState(null)
@@ -28,16 +40,12 @@ export default function App() {
   }, [])
 
   const state = loadProgress()
-  const overall = overallMastery()
+  const overall = overallStats()
   const weak = weakTopic()
   const days = daysUntilExam(state.examDate)
   const hasAttempts = state.attempts.length > 0
   const examResults = loadExamResults()
   const lastExam = examResults[0]
-
-  const solvedIds = new Set(state.attempts.map((a) => a.taskId))
-  const solvedCount = solvedIds.size
-  const totalTasks = TASKS.length
 
   const lastAttemptByTask = {}
   for (const a of state.attempts) {
@@ -228,13 +236,18 @@ export default function App() {
           </div>
         )}
 
-        {/* Готовность + слабая тема */}
+        {/* WR + слабая тема */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div className="rounded-2xl bg-white/5 p-4 sm:p-5">
-            <p className="text-sm text-white/50 mb-1">Готовность</p>
-            <p className="text-3xl sm:text-4xl font-bold">{overall}%</p>
-            <p className="text-xs text-white/40 mt-2">
-              решено заданий: {solvedCount} из {totalTasks}
+            <p className="text-sm text-white/50 mb-1">WR</p>
+            <p className={`text-3xl sm:text-4xl font-bold ${wrColor(overall.pct)}`}>
+              {overall.pct}%
+            </p>
+            <p className="text-xs text-white/50 mt-2">
+              <span className="text-[#51CF66] font-semibold">{overall.correct}</span>
+              {' / '}
+              {overall.total}
+              {' '}верных
             </p>
           </div>
 
@@ -261,15 +274,16 @@ export default function App() {
           </div>
         </div>
 
-        {/* Прогресс по темам */}
+        {/* WR по темам */}
         <div>
           <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm text-white/50 mb-3">
-            <span>Прогресс по темам · нажмите на тему, чтобы решать</span>
+            <span>WR по темам · нажмите на тему, чтобы решать</span>
             <span>серия: {state.streakDays} дн.</span>
           </div>
           <div className="space-y-1">
             {TOPICS.map((t) => {
-              const pct = topicMastery(t.id)
+              const st = topicStats(t.id)
+              const wrong = st.total - st.correct
               return (
                 <button
                   key={t.id}
@@ -281,12 +295,17 @@ export default function App() {
                   </span>
                   <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
                     <div
-                      className="h-full bg-[#51CF66] rounded-full transition-all"
-                      style={{ width: `${pct}%` }}
+                      className={`h-full rounded-full transition-all ${wrBarColor(st.pct)}`}
+                      style={{ width: `${st.pct}%` }}
                     />
                   </div>
-                  <span className="w-10 text-right text-sm text-white/60">
-                    {pct}%
+                  <span className={`w-12 text-right text-sm font-medium ${wrColor(st.pct)}`}>
+                    {st.pct}%
+                  </span>
+                  <span className="w-14 text-right text-xs">
+                    <span className="text-[#51CF66]">{st.correct}</span>
+                    <span className="text-white/30">/</span>
+                    <span className="text-[#FF6B6B]">{wrong}</span>
                   </span>
                 </button>
               )
