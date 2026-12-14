@@ -467,26 +467,43 @@ export const GENERATORS = {
     const c = randInt(-6, 6)
     const isMin = a > 0
 
-    const pts = []
+    let minY = Infinity, maxY = -Infinity
     for (let i = -6; i <= 6; i += 0.5) {
       const yy = a * i * i + b * i + c
-      pts.push(`${150 + i * GRID},${90 - yy * GRID}`)
+      if (yy < minY) minY = yy
+      if (yy > maxY) maxY = yy
+    }
+
+    let S = GRID
+    const rangeY = maxY - minY
+    while (rangeY * S > 160 && S < 48) S += GRID
+
+    const cx = 150 - x0 * S
+    const cy = 90
+
+    const px = (x) => cx + x * S
+    const py = (y) => cy - y * S
+
+    const pts = []
+    for (let i = -6; i <= 6; i += 0.25) {
+      const yy = a * i * i + b * i + c
+      pts.push(`${px(i)},${py(yy)}`)
     }
 
     const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
       ${defsGrid}
-      <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
-      <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
+      <line x1="0" y1="${cy}" x2="300" y2="${cy}" stroke="#555" stroke-width="1"/>
+      <line x1="${cx}" y1="0" x2="${cx}" y2="180" stroke="#555" stroke-width="1"/>
       <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
-      <circle cx="${150 + x0 * GRID}" cy="${90 - (a * x0 * x0 + b * x0 + c) * GRID}" r="4" fill="#FF6B6B"/>
-      <text x="${150 + x0 * GRID + 8}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
+      <circle cx="${px(x0)}" cy="${py(a * x0 * x0 + b * x0 + c)}" r="4" fill="#FF6B6B"/>
+      <text x="${px(x0) + 8}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
     </svg>`
     return {
       text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${a}x<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}x ${c >= 0 ? '+ ' + c : '− ' + (-c)}.`,
       answer: String(x0),
       solution: `f'(x) = ${2 * a}x ${b >= 0 ? '+ ' + b : '− ' + (-b)} = 0 → x = ${x0}. Это точка ${isMin ? 'минимума' : 'максимума'}.`,
       image,
-      gridSize: GRID,
+      gridSize: S,
     }
   },
 }
