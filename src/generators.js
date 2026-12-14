@@ -192,4 +192,304 @@ export const GENERATORS = {
       const yellow = randInt(1, Math.floor(total/2))
       const notY = total - yellow
       return {
-        text: `В фирме такси ${total} машин, из них ${yellow} — жёлтые. Найдите вероятность того, что приедет
+        text: `В фирме такси ${total} машин, из них ${yellow} — жёлтые. Найдите вероятность того, что приедет не жёлтая машина.`,
+        answer: String(notY/total).replace('.', ','),
+        solution: `Не жёлтых: ${notY}. P = ${notY}/${total} = ${notY/total}.`,
+      }
+    }
+    const total = randInt(10, 50)
+    const happy = randInt(1, Math.floor(total/2))
+    return {
+      text: `На экзамене ${total} билетов, из них ${happy} — счастливые. Найдите вероятность того, что попадётся счастливый.`,
+      answer: String(happy/total).replace('.', ','),
+      solution: `P = ${happy}/${total} = ${happy/total}.`,
+    }
+  },
+
+  n5: () => {
+    const type = randInt(1, 3)
+    if (type === 1) {
+      const p1 = randInt(5, 95)/100
+      const p2 = randInt(5, 95)/100
+      return {
+        text: `Вероятность того, что первая машина приедет вовремя, равна ${p1}, вторая — ${p2}. Найдите вероятность того, что обе приедут вовремя.`,
+        answer: String(Number((p1*p2).toFixed(4))).replace('.', ','),
+        solution: `P = ${p1} · ${p2} = ${Number((p1*p2).toFixed(4))}.`,
+      }
+    }
+    if (type === 2) {
+      const p = randInt(5, 95)/100
+      return {
+        text: `Вероятность попадания в мишень при одном выстреле равна ${p}. Найдите вероятность промаха.`,
+        answer: String(Number((1-p).toFixed(2))).replace('.', ','),
+        solution: `P(промах) = 1 − ${p} = ${1-p}.`,
+      }
+    }
+    return {
+      text: `Монету бросают три раза. Найдите вероятность того, что орёл выпадет ровно два раза.`,
+      answer: '0,375',
+      solution: `Всего исходов 8. Подходящих 3. P = ${frac('3', '8')} = 0,375.`,
+    }
+  },
+
+  n6: () => {
+    const type = randInt(1, 4)
+    if (type === 1) {
+      const a = randInt(2, 9), c = randInt(2, 9)
+      const x = randInt(-9, 9)
+      const b = randInt(1, 20)
+      const d = (a - c) * x + b
+      return {
+        text: `Решите уравнение: ${a}x + ${b} = ${c}x + ${d}. В ответе укажите x.`,
+        answer: String(x),
+        solution: `${a}x − ${c}x = ${d} − ${b} → x = ${x}.`,
+      }
+    }
+    if (type === 2) {
+      const p = randInt(-9, 9)
+      const q = randInt(-9, 9)
+      const b = -(p+q), c = p*q
+      return {
+        text: `Решите уравнение: x<sup>2</sup> ${b>=0?'+ '+b:'− '+(-b)}x ${c>=0?'+ '+c:'− '+(-c)} = 0. В ответе укажите больший корень.`,
+        answer: String(Math.max(p,q)),
+        solution: `Корни: ${p} и ${q}. Больший: ${Math.max(p,q)}.`,
+      }
+    }
+    if (type === 3) {
+      const base = randInt(2, 5)
+      const exp = randInt(2, 4)
+      const target = base**exp
+      const shift = randInt(-3, 3)
+      return {
+        text: `Решите уравнение: ${base}<sup>(x ${shift>=0?'+ '+shift:'− '+(-shift)})</sup> = ${target}. В ответе укажите x.`,
+        answer: String(exp - shift),
+        solution: `${target} = ${base}<sup>${exp}</sup> → x = ${exp - shift}.`,
+      }
+    }
+    const a = randInt(1, 6), b = randInt(1, 9)
+    return {
+      text: `Решите уравнение: log<sub>${a}</sub> x = ${b}. В ответе укажите x.`,
+      answer: String(a**b),
+      solution: `x = ${a}<sup>${b}</sup> = ${a**b}.`,
+    }
+  },
+
+  n7: () => {
+    const type = randInt(1, 4)
+    if (type === 1) {
+      const a = randInt(2, 5)
+      const m = randInt(2, 6)
+      const n = randInt(1, m)
+      return {
+        text: `Найдите значение выражения: ${a}<sup>${m}</sup> · ${a}<sup>−${n}</sup>.`,
+        answer: String(a**(m-n)),
+        solution: `${a}<sup>(${m}−${n})</sup> = ${a**(m-n)}.`,
+      }
+    }
+    if (type === 2) {
+      const a = randInt(2, 5), m = randInt(1, 5), p = randInt(1, 5)
+      return {
+        text: `Найдите значение выражения: (${a}<sup>${m}</sup>)<sup>${p}</sup>.`,
+        answer: String(a**(m*p)),
+        solution: `${a}<sup>(${m}·${p})</sup> = ${a**(m*p)}.`,
+      }
+    }
+    if (type === 3) {
+      const a = randInt(2, 6), b = randInt(2, 6)
+      return {
+        text: `Найдите значение выражения: √${a*a} · √${b*b}.`,
+        answer: String(a*b),
+        solution: `${a} · ${b} = ${a*b}.`,
+      }
+    }
+    const base = randInt(2, 5), arg = randInt(2, 3), extra = randInt(1, 6)
+    return {
+      text: `Найдите значение выражения: log<sub>${base}</sub> ${base**arg} + ${extra}.`,
+      answer: String(arg + extra),
+      solution: `log<sub>${base}</sub> ${base**arg} = ${arg}, сумма = ${arg + extra}.`,
+    }
+  },
+
+  n8: () => {
+    const type = randInt(1, 3)
+    if (type === 1) {
+      const a = randInt(1, 5), b = randInt(-5, 5), x0 = randInt(-3, 3)
+      const deriv = 2*a*x0 + b
+      return {
+        text: `Найдите значение производной функции f(x) = ${a}x<sup>2</sup> ${b>=0?'+ '+b:'− '+(-b)}x в точке x = ${x0}.`,
+        answer: String(deriv),
+        solution: `f'(x) = ${2*a}x ${b>=0?'+ '+b:'− '+(-b)} → ${deriv}.`,
+      }
+    }
+    if (type === 2) {
+      const a = randInt(1, 4), b = randInt(-5, 5)
+      const x = randInt(-3, 3)
+      const kk = 2*a*x + b
+      return {
+        text: `Прямая y = ${kk}x + 7 параллельна касательной к графику функции f(x) = ${a}x<sup>2</sup> ${b>=0?'+ '+b:'− '+(-b)}x. Найдите абсциссу точки касания.`,
+        answer: String(x),
+        solution: `f'(x) = ${2*a}x ${b>=0?'+ '+b:'− '+(-b)} = ${kk} → x = ${x}.`,
+      }
+    }
+    const a = randInt(3, 9), x = randInt(1, 4)
+    const res = (a/3)*x**3
+    return {
+      text: `Найдите значение первообразной F(x) = ${frac(a, 3)}x<sup>3</sup> в точке x = ${x}.`,
+      answer: String(res),
+      solution: `F(${x}) = ${frac(a, 3)} · ${x}<sup>3</sup> = ${res}.`,
+    }
+  },
+
+  n9: () => {
+    const type = randInt(1, 4)
+    if (type === 1) {
+      const v = randInt(30, 120)
+      const t = pick([0.25, 0.5, 1, 1.5, 2])
+      return {
+        text: `Автомобиль движется со скоростью ${v} км/ч. Какой путь он пройдёт за ${t*60} минут? Ответ дайте в километрах.`,
+        answer: String(v*t),
+        solution: `${t*60} мин = ${t} ч. S = ${v}·${t} = ${v*t}.`,
+      }
+    }
+    if (type === 2) {
+      const p = randInt(100, 1000), d = pick([5,10,15,20,25])
+      return {
+        text: `Товар стоил ${p} рублей. Цену повысили на ${d}%. Сколько стал стоить товар?`,
+        answer: String(p*(1+d/100)),
+        solution: `Новая цена: ${p*(1+d/100)}.`,
+      }
+    }
+    if (type === 3) {
+      const [ss, vv, tt] = pick([[100,50,2],[120,60,2],[150,50,3],[200,80,2.5],[180,60,3]])
+      return {
+        text: `Поезд едет со скоростью ${vv} км/ч. За какое время он проедет ${ss} км? Ответ дайте в часах.`,
+        answer: String(tt),
+        solution: `t = ${frac(ss, vv)} = ${tt} ч.`,
+      }
+    }
+    const salary = pick([20000, 30000, 40000, 50000, 60000])
+    return {
+      text: `Налог на доходы составляет 13% от заработной платы. Зарплата ${salary} рублей. Сколько рублей составит налог?`,
+      answer: String(salary*0.13),
+      solution: `0,13 · ${salary} = ${salary*0.13}.`,
+    }
+  },
+
+  n10: () => {
+    const type = randInt(1, 3)
+    if (type === 1) {
+      const v1 = randInt(10, 30), v2 = randInt(10, 30), t = randInt(1, 5)
+      return {
+        text: `Два велосипедиста выехали навстречу друг другу из пунктов, расстояние между которыми ${(v1+v2)*t} км, со скоростями ${v1} км/ч и ${v2} км/ч. Через сколько часов они встретятся?`,
+        answer: String(t),
+        solution: `Скорость сближения: ${v1+v2}. Время: ${(v1+v2)*t}/(${v1+v2}) = ${t}.`,
+      }
+    }
+    if (type === 2) {
+      const own = randInt(10, 25), cur = randInt(1, 5), t = randInt(1, 4)
+      return {
+        text: `Катер прошёл ${(own+cur)*t} км по течению реки за ${t} ч. Скорость течения ${cur} км/ч. Найдите собственную скорость катера.`,
+        answer: String(own),
+        solution: `По течению: ${own+cur}. Собственная: ${own+cur}−${cur} = ${own}.`,
+      }
+    }
+    const pairs = [[2,6,1.5],[3,6,2],[4,4,2],[2,2,1],[3,3,1.5]]
+    const [a,b,t] = pick(pairs)
+    return {
+      text: `Один рабочий выполняет работу за ${a} часов, другой — за ${b} часа. За сколько часов они выполнят работу вместе?`,
+      answer: String(t),
+      solution: `Время = ${t} ч.`,
+    }
+  },
+
+  n11: () => {
+    const type = randInt(1, 2)
+    if (type === 1) {
+      const k = pick([-3, -2, -1, 1, 2, 3])
+      const b = randInt(-5, 5)
+      const xMin = -6, xMax = 6
+      const y1 = k * xMin + b, y2 = k * xMax + b
+      const x = randInt(-5, 5)
+      const y = k * x + b
+
+      const px = (v) => 150 + v * 15
+      const py = (v) => 90 - v * 15
+
+      const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
+        <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
+        <line x1="${px(xMin)}" y1="${py(y1)}" x2="${px(xMax)}" y2="${py(y2)}" stroke="#6C5CE7" stroke-width="2"/>
+        <circle cx="${px(x)}" cy="${py(y)}" r="3" fill="#FF6B6B"/>
+      </svg>`
+      return {
+        text: `Функция задана формулой y = ${k}x ${b >= 0 ? '+ ' + b : '− ' + (-b)}. Найдите значение функции при x = ${x}.`,
+        answer: String(y),
+        solution: `y = ${k}·${x} ${b >= 0 ? '+ ' + b : '− ' + (-b)} = ${y}.`,
+        image,
+      }
+    }
+
+    const a = pick([1, -1, 2, -2])
+    const b = randInt(-5, 5)
+    const c = randInt(-5, 5)
+    const x = randInt(-4, 4)
+    const y = a * x * x + b * x + c
+
+    const pts = []
+    for (let i = -6; i <= 6; i += 0.5) {
+      const yy = a * i * i + b * i + c
+      pts.push(`${150 + i * 12},${90 - yy * 12}`)
+    }
+
+    const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
+      <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
+      <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
+      <circle cx="${150 + x * 12}" cy="${90 - y * 12}" r="3" fill="#FCC419"/>
+    </svg>`
+    return {
+      text: `Функция задана формулой y = ${a}x<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}x ${c >= 0 ? '+ ' + c : '− ' + (-c)}. Найдите значение функции при x = ${x}.`,
+      answer: String(y),
+      solution: `y = ${a}·${x}<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}·${x} ${c >= 0 ? '+ ' + c : '− ' + (-c)} = ${y}.`,
+      image,
+    }
+  },
+
+  n12: () => {
+    const a = pick([1, -1, 2, -2])
+    const x0 = randInt(-4, 4)
+    const b = -2 * a * x0
+    const c = randInt(-6, 6)
+    const isMin = a > 0
+
+    const pts = []
+    for (let i = -6; i <= 6; i += 0.5) {
+      const yy = a * i * i + b * i + c
+      pts.push(`${150 + i * 12},${90 - yy * 12}`)
+    }
+
+    const image = `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="90" x2="300" y2="90" stroke="#555" stroke-width="1"/>
+      <line x1="150" y1="0" x2="150" y2="180" stroke="#555" stroke-width="1"/>
+      <polyline points="${pts.join(' ')}" fill="none" stroke="#6C5CE7" stroke-width="2.2"/>
+      <circle cx="${150 + x0 * 12}" cy="${90 - (a * x0 * x0 + b * x0 + c) * 12}" r="4" fill="#FF6B6B"/>
+      <text x="${150 + x0 * 12 + 6}" y="18" fill="#aaa" font-size="11">x₀ = ${x0}</text>
+    </svg>`
+    return {
+      text: `Найдите точку ${isMin ? 'минимума' : 'максимума'} функции f(x) = ${a}x<sup>2</sup> ${b >= 0 ? '+ ' + b : '− ' + (-b)}x ${c >= 0 ? '+ ' + c : '− ' + (-c)}.`,
+      answer: String(x0),
+      solution: `f'(x) = ${2 * a}x ${b >= 0 ? '+ ' + b : '− ' + (-b)} = 0 → x = ${x0}. Это точка ${isMin ? 'минимума' : 'максимума'}.`,
+      image,
+    }
+  },
+}
+
+export function generateTask(topicId) {
+  const gen = GENERATORS[topicId]
+  if (!gen) return null
+  try {
+    return gen()
+  } catch {
+    return null
+  }
+}
