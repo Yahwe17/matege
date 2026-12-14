@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { TOPICS } from './topics.js'
 import {
   loadProgress,
@@ -7,12 +8,28 @@ import {
   daysUntilExam,
   setExamDate,
 } from './storage.js'
+import Trainer from './Trainer.jsx'
 
 export default function App() {
+  const [activeTopic, setActiveTopic] = useState(null)
+
   const state = loadProgress()
   const overall = overallMastery()
   const weak = weakTopic()
   const days = daysUntilExam(state.examDate)
+  const hasAttempts = state.attempts.length > 0
+
+  if (activeTopic) {
+    return (
+      <Trainer
+        topicId={activeTopic}
+        onBack={() => {
+          setActiveTopic(null)
+          window.location.reload()
+        }}
+      />
+    )
+  }
 
   return (
     <div className="min-h-screen bg-[#0F1117] text-white p-6">
@@ -53,15 +70,23 @@ export default function App() {
 
           <div className="rounded-2xl bg-[#6C5CE7]/15 border border-[#6C5CE7]/40 p-5">
             <p className="text-sm text-[#A29BFE] mb-1">Слабая тема</p>
-            {weak ? (
+            {hasAttempts && weak ? (
               <>
                 <p className="text-lg font-semibold mb-1">
                   Задание {weak.examNumber}
                 </p>
-                <p className="text-white/70 text-sm">{weak.name}</p>
+                <p className="text-white/70 text-sm mb-3">{weak.name}</p>
+                <button
+                  onClick={() => setActiveTopic(weak.id)}
+                  className="bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-4 py-2 rounded-lg text-sm font-medium"
+                >
+                  Тренировать →
+                </button>
               </>
             ) : (
-              <p className="text-white/70 text-sm">Пока нечего тренировать — начните решать</p>
+              <p className="text-white/70 text-sm">
+                Начните решать задания — здесь появится рекомендация
+              </p>
             )}
           </div>
         </div>
@@ -69,14 +94,18 @@ export default function App() {
         {/* Прогресс по темам */}
         <div>
           <div className="flex justify-between text-sm text-white/50 mb-3">
-            <span>Прогресс по темам</span>
+            <span>Прогресс по темам · нажмите на тему, чтобы решать</span>
             <span>серия: {state.streakDays} дн.</span>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {TOPICS.map((t) => {
               const pct = topicMastery(t.id)
               return (
-                <div key={t.id} className="flex items-center gap-3">
+                <button
+                  key={t.id}
+                  onClick={() => setActiveTopic(t.id)}
+                  className="w-full flex items-center gap-3 py-1.5 rounded-lg hover:bg-white/5 transition text-left"
+                >
                   <span className="w-8 text-right text-white/40 text-sm">
                     {t.examNumber}
                   </span>
@@ -89,7 +118,7 @@ export default function App() {
                   <span className="w-10 text-right text-sm text-white/60">
                     {pct}%
                   </span>
-                </div>
+                </button>
               )
             })}
           </div>
