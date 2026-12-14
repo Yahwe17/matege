@@ -21,4 +21,91 @@ export default function Diagnostic({ onFinish }) {
 
   function answer() {
     const ok = normalize(value) === normalize(task.answer)
-    recordAttempt(task
+    recordAttempt(task.id, ok)
+
+    if (step + 1 < DIAG_TASKS.length) {
+      setStep(step + 1)
+      setValue('')
+    } else {
+      setDone(true)
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
+        <div className="max-w-2xl mx-auto">
+          <h2 className="text-xl sm:text-2xl font-bold mb-2">Диагностика завершена</h2>
+          <p className="text-white/60 mb-6 text-sm sm:text-base">
+            Мы запомнили твои ответы и уже подобрали, что тренировать в первую очередь.
+          </p>
+          <button
+            onClick={onFinish}
+            className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] transition px-6 py-3.5 rounded-xl font-medium"
+          >
+            Перейти к дашборду →
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const topic = TOPICS.find((t) => t.id === task.topicId)
+
+  return (
+    <div className="min-h-screen bg-[#0F1117] text-white p-4 sm:p-6">
+      <div className="max-w-2xl mx-auto">
+        <div className="flex justify-between items-center mb-6 sm:mb-8">
+          <h2 className="text-lg sm:text-xl font-semibold">Диагностика</h2>
+          <span className="text-white/50 text-sm">
+            {step + 1} / {DIAG_TASKS.length}
+          </span>
+        </div>
+
+        <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-6">
+          <div
+            className="h-full bg-[#6C5CE7] rounded-full transition-all"
+            style={{ width: `${((step + 1) / DIAG_TASKS.length) * 100}%` }}
+          />
+        </div>
+
+        <p className="text-sm text-white/50 mb-2">
+          Задание {task.examNumber} · {topic?.name}
+        </p>
+
+        <div className="rounded-2xl bg-white/5 p-4 sm:p-6 mb-4">
+          <p className="text-base sm:text-lg leading-relaxed">{task.text}</p>
+          {task.image && (
+            <div
+              className="mt-4 flex justify-center rounded-xl p-2 sm:p-3 overflow-x-auto"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)',
+                backgroundSize: '16px 16px',
+                backgroundColor: '#141821',
+              }}
+              dangerouslySetInnerHTML={{ __html: task.image }}
+            />
+          )}
+        </div>
+
+        <input
+          type="text"
+          inputMode="decimal"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="Введите ответ"
+          className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-base text-white outline-none focus:border-[#6C5CE7] mb-4"
+        />
+
+        <button
+          onClick={answer}
+          disabled={!value.trim()}
+          className="w-full bg-[#6C5CE7] hover:bg-[#7D6FF0] disabled:opacity-40 disabled:cursor-not-allowed transition px-6 py-3.5 rounded-xl font-medium"
+        >
+          Ответить
+        </button>
+      </div>
+    </div>
+  )
+}
