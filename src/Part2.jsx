@@ -5,18 +5,17 @@ export default function Part2({ onBack }) {
   const [selectedTopic, setSelectedTopic] = useState(13)
   const [index, setIndex] = useState(0)
   const [showSolution, setShowSolution] = useState(false)
-  const [userAnswer, setUserAnswer] = useState('')
   const [saved, setSaved] = useState({})
 
   const topics = [13, 14, 15, 16, 17, 18, 19]
   const tasks = PART2.filter((t) => t.examNumber === selectedTopic)
   const task = tasks[index]
+  const currentValue = saved[task.id] || ''
 
   function selectTopic(num) {
     setSelectedTopic(num)
     setIndex(0)
     setShowSolution(false)
-    setUserAnswer('')
   }
 
   function go(newIndex) {
@@ -24,11 +23,10 @@ export default function Part2({ onBack }) {
     if (newIndex >= tasks.length) newIndex = tasks.length - 1
     setIndex(newIndex)
     setShowSolution(false)
-    setUserAnswer('')
   }
 
-  function saveAnswer() {
-    setSaved((prev) => ({ ...prev, [task.id]: userAnswer }))
+  function updateValue(val) {
+    setSaved((prev) => ({ ...prev, [task.id]: val }))
   }
 
   return (
@@ -92,14 +90,12 @@ export default function Part2({ onBack }) {
         <div className="mb-4">
           <p className="text-xs text-white/40 mb-2">Ваш ответ (необязательно)</p>
           <textarea
-            value={saved[task.id] ?? userAnswer}
-            onChange={(e) => {
-              setUserAnswer(e.target.value)
-              saveAnswer()
-            }}
+            value={currentValue}
+            onChange={(e) => updateValue(e.target.value)}
             rows={5}
             placeholder="Запишите ход решения и ответ..."
-            className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-sm text-white outline-none focus:border-[#6C5CE7] resize-y whitespace-pre-wrap break-words overflow-y-auto overflow-x-hidden"
+            className="w-full rounded-xl bg-white/5 border border-white/20 px-4 py-3 text-sm text-white outline-none focus:border-[#6C5CE7] resize-y overflow-y-auto"
+            style={{ whiteSpace: 'pre-wrap' }}
           />
         </div>
 
